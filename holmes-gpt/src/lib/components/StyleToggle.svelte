@@ -1,11 +1,24 @@
 <script lang="ts">
+  import { teacherName } from "$lib/portrayal";
   import { preferences } from "$lib/state/preferences.svelte";
   import type { ResponseStyle } from "$lib/types/chat";
 
-  const options: { value: ResponseStyle; label: string; hint: string }[] = [
-    { value: "modern", label: "Modern", hint: "Contemporary, conversational language" },
-    { value: "his-words", label: "His words", hint: "In Ernest Holmes' own voice" },
-  ];
+  // Derived, not constant: the label follows whoever is answering, and
+  // "His words" is wrong for a teacher who is not a man.
+  const options = $derived<
+    { value: ResponseStyle; label: string; hint: string }[]
+  >([
+    {
+      value: "modern",
+      label: "Modern",
+      hint: "Contemporary, conversational language",
+    },
+    {
+      value: "his-words",
+      label: "Their words",
+      hint: `In ${teacherName()}'s own voice`,
+    },
+  ]);
 </script>
 
 <div

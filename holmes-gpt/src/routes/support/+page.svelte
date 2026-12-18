@@ -18,9 +18,9 @@
   const PAGE_URL = `${SITE}/support`;
   const EMAIL = "ryan@webdevs.net";
 
-  const TITLE = "Support Afterword - Preserve Ernest Holmes' Spiritual Wisdom | Donate to Spiritual Technology";
+  const TITLE = "Support Afterword - keep the New Thought teachers readable";
   const DESCRIPTION =
-    "Support Afterword and help preserve Ernest Holmes' spiritual wisdom for future generations. Your contribution makes authentic Science of Mind guidance accessible to spiritual seekers worldwide.";
+    "Support Afterword and help keep the New Thought teachers readable and answerable from their own published writing, beginning with Ernest Holmes and Emma Curtis Hopkins.";
   const KEYWORDS =
     "support Afterword, donate spiritual technology, Ernest Holmes preservation, Science of Mind funding, spiritual AI support, Religious Science donation, metaphysical technology funding, Ernest Holmes legacy support, spiritual guidance funding, AI spiritual teacher support, Science of Mind preservation, spiritual technology donation, Ernest Holmes wisdom preservation, metaphysical AI funding, spiritual innovation support, Religious Science technology funding, Afterword support, spiritual technology preservation, Science of Mind technology funding, metaphysical wisdom preservation, spiritual AI development funding, Ernest Holmes teachings preservation, spiritual technology innovation funding, AI spiritual guidance support, Ernest Holmes digital legacy, spiritual technology mission funding, Science of Mind AI funding, metaphysical technology preservation, spiritual guidance technology funding, Afterword preservation funding, spiritual technology mission support";
 
@@ -29,14 +29,14 @@
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: "Support Afterword",
-      description: "Support Afterword and help preserve Ernest Holmes' spiritual wisdom for future generations.",
+      description: "Support Afterword and help keep the New Thought teachers readable and answerable.",
       url: PAGE_URL,
       datePublished: "2024-12-19",
       dateModified: "2024-12-19",
       mainEntity: {
         "@type": "Organization",
         name: "Afterword",
-        description: "Preserving Ernest Holmes' wisdom through AI technology",
+        description: "The New Thought teachers, answering from their own published writing",
         foundingDate: "2024",
         mission:
           "To preserve and perpetuate Ernest Holmes' authentic voice and teachings through cutting-edge AI technology",
@@ -52,11 +52,11 @@
       "@context": "https://schema.org",
       "@type": "DonateAction",
       name: "Support Afterword",
-      description: "Help preserve Ernest Holmes' spiritual wisdom for future generations",
+      description: "Help keep the New Thought teachers readable and answerable",
       recipient: {
         "@type": "Organization",
         name: "Afterword",
-        description: "Preserving Ernest Holmes' wisdom through AI technology",
+        description: "The New Thought teachers, answering from their own published writing",
       },
       target: { "@type": "EntryPoint", urlTemplate: PAGE_URL, actionPlatform: "https://schema.org/WebSite" },
       result: {
@@ -69,7 +69,7 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "Afterword",
-      description: "Preserving Ernest Holmes' spiritual wisdom through cutting-edge AI technology",
+      description: "The New Thought teachers, answering from their own published writing",
       url: SITE,
       logo: `${SITE}/icon-512.png`,
       foundingDate: "2024",

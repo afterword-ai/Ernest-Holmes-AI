@@ -314,12 +314,25 @@ export interface PublicError {
   fallback: boolean;
 }
 
+/** True when Anthropic refused the request because of the account's spend limit or credit. */
+function isAccountLimit(error: unknown): boolean {
+  if (!(error instanceof Anthropic.APIError) || error.status !== 400) {
+    return false;
+  }
+  const body = error.error as { error?: { message?: unknown } } | undefined;
+  const detail = body?.error?.message;
+  const text = `${typeof detail === "string" ? detail : ""} ${error.message}`;
+  return /usage limit|credit balance/i.test(text);
+}
+
 /** Maps SDK errors to a safe status/message — upstream codes are never leaked. */
 export function describeError(error: unknown): PublicError {
   const status =
     error instanceof Anthropic.APIError ? (error.status ?? 0) : undefined;
 
-  if (status === 401 || status === 403) {
+  // A spent usage limit or an empty credit balance also comes back as a 400,
+  // but it is an account problem, not something wrong with the question.
+  if (status === 401 || status === 403 || isAccountLimit(error)) {
     return {
       status: 503,
       message:

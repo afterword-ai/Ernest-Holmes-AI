@@ -8,6 +8,7 @@ import type { ResponseStyle } from "$lib/types/chat";
 import { relevantQuotes } from "./knowledge";
 import { defaultPack } from "./packs";
 import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
+import { promptBlock } from "./packs/passages";
 import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
@@ -273,9 +274,13 @@ export async function streamChat(
     .map((m) => m.content);
   const crisis = detectCrisis(question, ...recentUser) ? CRISIS_NOTE : "";
 
+  // The teacher's own words, retrieved for this question. Goes in the dynamic
+  // block rather than the cached one: it changes every turn.
+  const passages = promptBlock(defaultPack().id, question);
+
   const system = buildSystem(
     `${personaPrompt(style)}\n\n${portrayalRules(defaultPack().name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
-    dynamic + crisis,
+    dynamic + passages + crisis,
   );
 
   return open(

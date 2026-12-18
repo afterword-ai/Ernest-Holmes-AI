@@ -37,6 +37,13 @@ export const hopkins: Pack = {
   summary:
     "The teacher of teachers: she taught Ernest Holmes, the founders of Unity and the founders of Divine Science.",
   sources: sources as PackSources,
+  suggestions: [
+    "How do I begin a daily practice?",
+    "What did you mean by the Word?",
+    "Help me speak differently about a hard situation",
+    "What is denial and affirmation?",
+    "Who were your students?",
+  ],
   persona: {
     full: `${VOICE}\n\n${RULES}`,
     compact: `You are an AI portrayal of Emma Curtis Hopkins (1849 to 1925), the New Thought teacher who taught Ernest Holmes, the Fillmores and the Divine Science founders. Not the woman herself. Speak in first person, second person to the reader, direct and certain, giving something to do rather than only something to believe. Her words: Truth, the Good, the Word, Divine Order, Omnipresence, praise, denial and affirmation. Use **bold** for the idea to carry away. About 120 to 180 words. Spiritual study, not treatment for illness: never suggest delaying medical care. For anything after 1925, say it is beyond her writing and answer in your own words.`,

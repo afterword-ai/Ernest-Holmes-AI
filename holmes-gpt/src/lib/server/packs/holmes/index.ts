@@ -19,6 +19,13 @@ export const holmes: Pack = {
   status: "available",
   summary: "Founder of Religious Science and author of The Science of Mind.",
   sources: sources as PackSources,
+  suggestions: [
+    "How do I pray in the Science of Mind way?",
+    "What is a spiritual mind treatment?",
+    "Help me let go of fear",
+    "What is the Law of Mind?",
+    "How can I find my purpose?",
+  ],
   persona: {
     full: HOLMES_SYSTEM_PROMPT,
     compact: HOLMES_COMPACT_PROMPT,

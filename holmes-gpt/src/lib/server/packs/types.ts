@@ -65,6 +65,8 @@ export interface Pack {
   /** One factual line, safe for a teacher card. */
   summary: string;
   sources: PackSources;
+  /** Opening questions offered on the home page, in this teacher's own terms. */
+  suggestions?: readonly string[];
   /** Absent until the pack's portrayal has been written and reviewed. */
   persona?: PackPersona;
 }

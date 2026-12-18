@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 // from process.env, which is what the dynamic module wrapped anyway.
 import type { ResponseStyle } from "$lib/types/chat";
 import { relevantQuotes } from "./knowledge";
-import { defaultPack } from "./packs";
+import { defaultPack, getPack, isServable } from "./packs";
 import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
+import { promptBlock } from "./packs/passages";
 import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
@@ -102,9 +103,12 @@ export function sanitizeHistory(
   return window;
 }
 
-function personaPrompt(style: ResponseStyle): string {
+function personaPrompt(
+  pack: ReturnType<typeof defaultPack>,
+  style: ResponseStyle,
+): string {
   const compact = flag("ANTHROPIC_COMPACT_PROMPT", true);
-  const { persona } = defaultPack();
+  const { persona } = pack;
   if (style === "his-words") {
     return compact ? persona.compact : persona.full;
   }
@@ -153,6 +157,8 @@ interface ChatRequest {
   question: string;
   history: TurnMessage[];
   style: ResponseStyle;
+  /** Which teacher to answer as. Falls back to the default pack. */
+  packId?: string;
 }
 
 function toUsage(u?: { input_tokens?: number; output_tokens?: number }): Usage {
@@ -243,11 +249,25 @@ async function open(
   return { first, rest: rest(), done };
 }
 
+/** The chosen teacher, or the default when none was asked for or it cannot be served. */
+export function resolvePack(packId?: string) {
+  if (packId) {
+    const pack = getPack(packId);
+    if (pack && isServable(pack)) return pack;
+  }
+  return defaultPack();
+}
+
 export async function streamChat(
-  { question, history, style }: ChatRequest,
+  { question, history, style, packId }: ChatRequest,
   signal?: AbortSignal,
 ): Promise<ReplyStream> {
-  const quotes = relevantQuotes(
+  const pack = resolvePack(packId);
+
+  // The paraphrase bank is written in Ernest Holmes' idiom and is his alone.
+  // Handing it to another teacher's portrayal would put his turns of phrase in
+  // her mouth, so only his pack sees it.
+  const quotes = pack.id !== "holmes" ? [] : relevantQuotes(
     question,
     int("ANTHROPIC_MAX_QUOTES", 1, 2),
   ).map((q) => (q.length > 220 ? `${q.slice(0, 219)}…` : q));
@@ -273,9 +293,13 @@ export async function streamChat(
     .map((m) => m.content);
   const crisis = detectCrisis(question, ...recentUser) ? CRISIS_NOTE : "";
 
+  // The teacher's own words, retrieved for this question. Goes in the dynamic
+  // block rather than the cached one: it changes every turn.
+  const passages = promptBlock(pack.id, question);
+
   const system = buildSystem(
-    `${personaPrompt(style)}\n\n${portrayalRules(defaultPack().name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
-    dynamic + crisis,
+    `${personaPrompt(pack, style)}\n\n${portrayalRules(pack.name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
+    dynamic + passages + crisis,
   );
 
   return open(

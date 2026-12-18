@@ -1,4 +1,6 @@
 <script lang="ts">
+  import TeacherPicker from "$lib/components/TeacherPicker.svelte";
+  import { teachers } from "$lib/state/teachers.svelte";
   import { onMount } from "svelte";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import Clock from "@lucide/svelte/icons/clock";
@@ -12,13 +14,19 @@
   import type { Quote as QuoteType } from "$lib/types/chat";
   import { relativeTime } from "$lib/utils/time";
 
-  const suggestions = [
-    "How do I pray in the Science of Mind way?",
-    "What is a spiritual mind treatment?",
-    "Help me let go of fear",
-    "What is the Law of Mind?",
-    "How can I find my purpose?",
-  ];
+  // The opening questions belong to whoever is answering. Until the list loads,
+  // fall back to the default teacher's, which the server also defaults to.
+  const suggestions = $derived(
+    teachers.current?.suggestions?.length
+      ? teachers.current.suggestions
+      : [
+          "How do I pray in the Science of Mind way?",
+          "What is a spiritual mind treatment?",
+          "Help me let go of fear",
+          "What is the Law of Mind?",
+          "How can I find my purpose?",
+        ],
+  );
 
   let greeting = $state("Welcome");
   let quote = $state<QuoteType | null>(null);
@@ -30,6 +38,13 @@
     greeting = hour < 5 ? "Good evening" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
     try {
+      // The reflection bank is authored paraphrase in Ernest Holmes' idiom.
+      // It is his alone: showing it under another teacher's name would put his
+      // phrasing in her mouth.
+      if (teachers.selected && teachers.selected !== "holmes") {
+        quote = null;
+        return;
+      }
       const res = await fetch("/api/quotes?random=true&limit=1");
       if (res.ok) quote = (await res.json()).quotes[0] ?? null;
     } catch {
@@ -41,13 +56,16 @@
     const exchange = await history.fetchOne(id);
     if (exchange) chat.restore(exchange);
   }
+  $effect(() => {
+    teachers.load();
+  });
 </script>
 
 <svelte:head>
-  <title>HolmesAI: Ask Ernest Holmes</title>
+  <title>Afterword: ask {teachers.current?.name ?? "Ernest Holmes"}</title>
   <meta
     name="description"
-    content="A conversational AI practitioner inspired by Ernest Holmes, founder of Religious Science and author of The Science of Mind."
+    content="Afterword puts you in conversation with the teachers of New Thought, drawn from their published writings. Its first teacher is Ernest Holmes, founder of Religious Science and author of The Science of Mind."
   />
 </svelte:head>
 
@@ -59,6 +77,10 @@
         <div class="rise text-center">
           <p class="eyebrow mb-4">{greeting}</p>
           <h1 class="text-display font-medium text-balance">What is on your heart today?</h1>
+        </div>
+
+        <div class="rise mx-auto w-full max-w-2xl" style="animation-delay: 80ms">
+          <TeacherPicker />
         </div>
 
         <div class="rise mx-auto w-full max-w-2xl" style="animation-delay: 80ms">
@@ -145,7 +167,7 @@
           onstop={() => chat.stop()}
         />
         <p class="mt-2 text-center text-[0.8125rem] leading-snug font-medium text-ink-2 sm:text-sm">
-          HolmesAI can make mistakes and is not a substitute for medical or mental-health care.
+          Afterword can make mistakes and is not a substitute for medical or mental-health care.
         </p>
       </div>
     </div>

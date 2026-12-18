@@ -68,7 +68,7 @@
       mainEntity: {
         "@type": "Organization",
         name: "Afterword",
-        description: "Preserving Ernest Holmes' wisdom through AI technology",
+        description: "The New Thought teachers, answering from their own published writing",
         privacyPolicy: url,
       },
       about: {
@@ -98,7 +98,7 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "Afterword",
-      description: "Preserving Ernest Holmes' spiritual wisdom through cutting-edge AI technology",
+      description: "The New Thought teachers, answering from their own published writing",
       url: host,
       logo,
       foundingDate: "2024",

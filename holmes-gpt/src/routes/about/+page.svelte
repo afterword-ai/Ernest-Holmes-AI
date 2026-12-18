@@ -29,7 +29,7 @@
 </script>
 
 <svelte:head>
-  <title>About Afterword - Ernest Holmes' Legacy in AI Technology | Spiritual Innovation</title>
+  <title>About Afterword - the New Thought teachers in their own words</title>
   <meta name="description" content="Discover how Afterword preserves Ernest Holmes' spiritual wisdom through cutting-edge AI technology. Learn about our mission to make Science of Mind teachings accessible worldwide." />
   <meta name="keywords" content="Ernest Holmes, Science of Mind, Religious Science, spiritual AI, Ernest Holmes teachings, spiritual guidance, Afterword" />
   <meta name="author" content="Afterword" />
@@ -39,7 +39,7 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://afterword.netdevs.net/about" />
-  <meta property="og:title" content="About Afterword - Ernest Holmes' Legacy in AI Technology | Spiritual Innovation" />
+  <meta property="og:title" content="About Afterword - the New Thought teachers in their own words" />
   <meta property="og:description" content="Discover how Afterword preserves Ernest Holmes' spiritual wisdom through cutting-edge AI technology. Learn about our mission to make Science of Mind teachings accessible worldwide." />
   <meta property="og:image" content="https://afterword.netdevs.net/images/holmes-ai-about.jpg" />
   <meta property="og:site_name" content="Afterword" />
@@ -47,7 +47,7 @@
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content="https://afterword.netdevs.net/about" />
-  <meta property="twitter:title" content="About Afterword - Ernest Holmes' Legacy in AI Technology | Spiritual Innovation" />
+  <meta property="twitter:title" content="About Afterword - the New Thought teachers in their own words" />
   <meta property="twitter:description" content="Discover how Afterword preserves Ernest Holmes' spiritual wisdom through cutting-edge AI technology. Learn about our mission to make Science of Mind teachings accessible worldwide." />
   <meta property="twitter:image" content="https://afterword.netdevs.net/images/holmes-ai-about.jpg" />
 
@@ -67,7 +67,7 @@
     "mainEntity": {
       "@type": "Organization",
       "name": "Afterword",
-      "description": "Preserving Ernest Holmes' wisdom through AI technology",
+      "description": "The New Thought teachers, answering from their own published writing",
       "foundingDate": "2024",
       "founder": {
         "@type": "Person",
@@ -90,7 +90,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "About Afterword - Ernest Holmes' Legacy in AI Technology",
+    "headline": "About Afterword - the New Thought teachers in their own words",
     "description": "Discover how Afterword preserves Ernest Holmes' spiritual wisdom through cutting-edge AI technology. Learn about our mission to make Science of Mind teachings accessible worldwide.",
     "image": "https://afterword.netdevs.net/images/holmes-ai-about.jpg",
     "author": {
@@ -120,7 +120,7 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Afterword",
-    "description": "Preserving Ernest Holmes' spiritual wisdom through cutting-edge AI technology",
+    "description": "The New Thought teachers, answering from their own published writing",
     "url": "https://afterword.netdevs.net",
     "logo": "https://afterword.netdevs.net/icon-512.png",
     "foundingDate": "2024",
@@ -190,7 +190,7 @@
     <div class="rise">
       <p class="eyebrow mb-4">Spiritual Technology</p>
       <h1 id="about-heading" class="text-display font-medium text-balance">
-        Preserving Ernest Holmes' timeless wisdom for the digital age.
+        The New Thought teachers, in their own words.
       </h1>
       <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2 text-pretty">
         Afterword grew out of a reverence for the teachers of New Thought and a wish to make what they

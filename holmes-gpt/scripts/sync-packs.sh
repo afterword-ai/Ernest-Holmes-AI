@@ -1,94 +1,132 @@
 #!/usr/bin/env bash
-# Fill packs/ from a local checkout of the private research repository.
+# Put the teacher passage indexes where the app can read them.
 #
-# The indexes are not in this repository and never will be: they are the
-# curation, and they belong with the corpora and the provenance records that
-# justify them. This copies them in for development.
+# They are not in this repository. The texts behind them are public domain; the
+# cleaning, page recovery, exclusions and provenance are the work, and they live
+# in afterword-ai/new-thought-research (private). The built indexes are
+# published to afterword-ai/afterword-packs (private), which is what production
+# pulls.
 #
-#   ./scripts/sync-packs.sh                      # from ~/Sites/new-thought-research
-#   RESEARCH_REPO=/path/to/repo ./scripts/sync-packs.sh
+#   ./scripts/sync-packs.sh            # fetch the published indexes (needs gh)
+#   ./scripts/sync-packs.sh --build    # rebuild them from a local research checkout
 #
-# Production does not run this. It gets the packs at deploy; see docs/PACKS.md.
+# --build is for whoever is working on a corpus: it is the step that produces
+# what the other mode downloads. Build, check the result, then publish.
+#
+# The app runs without any of this: a teacher with no index answers without
+# quoting and says so in the boot log. See docs/PACKS.md.
 
 set -euo pipefail
 
-RESEARCH_REPO="${RESEARCH_REPO:-$HOME/Sites/new-thought-research}"
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKS_DIR="${PACKS_DIR:-$APP_DIR/packs}"
-
-# Three packs, three paths in, because the pipelines grew at different times.
-#
-#   eddy     the research repo already writes this app's record shape, so copy it
-#   hopkins  its index predates that shape; build_passages.py renames the fields
-#   holmes   his corpus never moved into the research repo at all. It still sits
-#            in the archive folder named by holmes/sources.json, and his index is
-#            built here from the texts. Worth fixing: his texts belong beside the
-#            others, under the same provenance records.
-#
-# pack id : person directory in the research repo, for the ones that are copied
-COPY_PACKS=(
-  "eddy:mary-baker-eddy"
-)
-
+PACKAGES_REPO="${AFTERWORD_PACKAGES_REPO:-afterword-ai/afterword-packs}"
+PACKAGES_REF="${AFTERWORD_PACKAGES_REF:-main}"
+RESEARCH_REPO="${RESEARCH_REPO:-$HOME/Sites/new-thought-research}"
 HOLMES_CORPUS="${HOLMES_CORPUS:-/Volumes/Ziggy/Sites/_Archive/HolmesAI-training-corpus/layer1-public-domain}"
 
-if [[ ! -d "$RESEARCH_REPO" ]]; then
-  echo "No research repo at $RESEARCH_REPO." >&2
-  echo "Clone afterword-ai/new-thought-research, or set RESEARCH_REPO." >&2
-  exit 1
-fi
+PACK_IDS=(holmes hopkins eddy)
 
-copied=0
-missing=()
+report() {
+  local id path lines
+  for id in "${PACK_IDS[@]}"; do
+    path="$PACKS_DIR/$id/passages.jsonl"
+    if [[ -f "$path" ]]; then
+      lines="$(wc -l < "$path" | tr -d ' ')"
+      printf '%-10s %7s passages  %s\n' "$id" "$lines" \
+        "$(shasum -a 256 "$path" | cut -c1-12)"
+    else
+      printf '%-10s %7s\n' "$id" "missing"
+    fi
+  done
+}
 
-for entry in "${COPY_PACKS[@]}"; do
-  id="${entry%%:*}"
-  person="${entry##*:}"
-  src="$RESEARCH_REPO/people/$person/corpus/passages.jsonl"
+# ---------------------------------------------------------------- fetch mode
 
-  if [[ ! -f "$src" ]]; then
-    missing+=("$id (no $src)")
-    continue
+fetch_published() {
+  command -v gh >/dev/null 2>&1 || {
+    echo "gh is not installed, and $PACKAGES_REPO is private." >&2
+    echo "Install the GitHub CLI and sign in, or use --build." >&2
+    exit 1
+  }
+
+  local work
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' RETURN
+
+  echo "Fetching $PACKAGES_REPO@$PACKAGES_REF"
+  if ! gh api "repos/$PACKAGES_REPO/tarball/$PACKAGES_REF" > "$work/packs.tar.gz" 2>"$work/err"; then
+    echo "Could not fetch $PACKAGES_REPO:" >&2
+    sed 's/^/  /' "$work/err" >&2
+    echo "You need read access to it. Use --build if you have the corpora instead." >&2
+    exit 1
   fi
 
-  mkdir -p "$PACKS_DIR/$id"
-  cp "$src" "$PACKS_DIR/$id/passages.jsonl"
-  lines="$(wc -l < "$PACKS_DIR/$id/passages.jsonl" | tr -d ' ')"
-  printf '%-10s %7s passages\n' "$id" "$lines"
-  copied=$((copied + 1))
-done
+  tar -xzf "$work/packs.tar.gz" -C "$work"
+  local root
+  root="$(find "$work" -maxdepth 1 -type d -name 'afterword-ai-*' | head -1)"
+  [[ -n "$root" ]] || { echo "Unexpected archive layout from $PACKAGES_REPO" >&2; exit 1; }
 
-# Hopkins: converted, not copied — her index records work_key/date/pdf_page,
-# which this app's reader does not know.
-hopkins_index="$RESEARCH_REPO/people/emma-curtis-hopkins/corpus/passages.jsonl"
-if [[ -f "$hopkins_index" ]]; then
-  HOPKINS_INDEX="$hopkins_index" PACKS_DIR="$PACKS_DIR" \
-    python3 "$APP_DIR/scripts/build_passages.py" hopkins
-  copied=$((copied + 1))
-else
-  missing+=("hopkins (no $hopkins_index)")
-fi
+  local id src
+  for id in "${PACK_IDS[@]}"; do
+    src="$root/$id/passages.jsonl"
+    if [[ -f "$src" ]]; then
+      mkdir -p "$PACKS_DIR/$id"
+      cp "$src" "$PACKS_DIR/$id/passages.jsonl"
+    else
+      echo "  $id: not published yet" >&2
+    fi
+  done
+}
 
-if [[ -f "$PACKS_DIR/holmes/passages.jsonl" ]]; then
-  lines="$(wc -l < "$PACKS_DIR/holmes/passages.jsonl" | tr -d ' ')"
-  printf '%-10s %7s passages (already here)\n' "holmes" "$lines"
-  copied=$((copied + 1))
-elif [[ -d "$HOLMES_CORPUS" ]]; then
-  mkdir -p "$PACKS_DIR/holmes"
-  HOLMES_CORPUS="$HOLMES_CORPUS" PACKS_DIR="$PACKS_DIR" \
-    python3 "$APP_DIR/scripts/build_passages.py" holmes
-  copied=$((copied + 1))
-else
-  missing+=("holmes (no corpus at $HOLMES_CORPUS)")
-fi
+# ---------------------------------------------------------------- build mode
+#
+# Three packs, three paths in, because the pipelines grew at different times:
+#
+#   eddy     the research repo already writes this app's record shape, so copy
+#   hopkins  her index predates that shape; build_passages.py renames the fields
+#   holmes   his corpus never moved into the research repo. It still sits in the
+#            archive folder named by holmes/sources.json, with no sourcing record
+#            of the kind Hopkins and Eddy have. Worth fixing.
 
-if [[ ${#missing[@]} -gt 0 ]]; then
-  echo
-  echo "Not copied:" >&2
-  printf '  %s\n' "${missing[@]}" >&2
-  echo "Build them in the research repo first:" >&2
-  echo "  PERSON=<person> python3 scripts/build_book_index.py" >&2
-fi
+build_local() {
+  [[ -d "$RESEARCH_REPO" ]] || {
+    echo "No research repo at $RESEARCH_REPO." >&2
+    echo "Clone afterword-ai/new-thought-research, or set RESEARCH_REPO." >&2
+    exit 1
+  }
+
+  local eddy_src="$RESEARCH_REPO/people/mary-baker-eddy/corpus/passages.jsonl"
+  if [[ -f "$eddy_src" ]]; then
+    mkdir -p "$PACKS_DIR/eddy"
+    cp "$eddy_src" "$PACKS_DIR/eddy/passages.jsonl"
+  else
+    echo "  eddy: no $eddy_src — build it in the research repo first" >&2
+  fi
+
+  local hopkins_src="$RESEARCH_REPO/people/emma-curtis-hopkins/corpus/passages.jsonl"
+  if [[ -f "$hopkins_src" ]]; then
+    HOPKINS_INDEX="$hopkins_src" PACKS_DIR="$PACKS_DIR" \
+      python3 "$APP_DIR/scripts/build_passages.py" hopkins >/dev/null
+  else
+    echo "  hopkins: no $hopkins_src" >&2
+  fi
+
+  if [[ -d "$HOLMES_CORPUS" ]]; then
+    HOLMES_CORPUS="$HOLMES_CORPUS" PACKS_DIR="$PACKS_DIR" \
+      python3 "$APP_DIR/scripts/build_passages.py" holmes >/dev/null
+  elif [[ ! -f "$PACKS_DIR/holmes/passages.jsonl" ]]; then
+    echo "  holmes: no corpus at $HOLMES_CORPUS" >&2
+  fi
+}
+
+case "${1:-}" in
+  --build) build_local ;;
+  "") fetch_published ;;
+  *) echo "usage: sync-packs.sh [--build]" >&2; exit 2 ;;
+esac
 
 echo
-echo "$copied pack(s) in $PACKS_DIR"
+report
+echo
+echo "in $PACKS_DIR"

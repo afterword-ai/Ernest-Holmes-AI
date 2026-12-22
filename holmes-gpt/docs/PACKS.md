@@ -42,15 +42,34 @@ answers in their idiom but quotes nothing, and `hooks.server.ts` says so in the
 log at boot. A clone with no packs is a working app with teachers who cannot
 cite — which is the right thing to hand someone working on the interface.
 
+## Where they come from
+
+Two private repositories, with different jobs:
+
+| | |
+|---|---|
+| `afterword-ai/new-thought-research` | the corpora: cleaned texts, provenance, copyright basis, exclusions, and the builders that turn them into indexes |
+| `afterword-ai/afterword-packs` | the built indexes, published for the app and production to pull |
+
+The second is downstream of the first. Nothing is edited there; it is output.
+
 ## Development
 
 ```bash
-./scripts/sync-packs.sh
+./scripts/sync-packs.sh            # fetch the published indexes (needs gh)
+./scripts/sync-packs.sh --build    # rebuild from a local research checkout
 ```
 
-It needs a local checkout of the research repo at `~/Sites/new-thought-research`
-(or `RESEARCH_REPO=…`). Three packs arrive three different ways, because the
-pipelines grew at different times:
+Fetching is what production does and what a new contributor with access wants.
+`--build` is for whoever is working on a corpus: it is the step that produces
+what the other mode downloads, so build, check the result, then publish.
+
+Both modes print each index's line count and the first bytes of its sha256,
+which is the quickest way to notice that what is published and what you have
+built are no longer the same text.
+
+In `--build`, three packs arrive three different ways, because the pipelines
+grew at different times:
 
 | Pack | How | Source |
 |---|---|---|

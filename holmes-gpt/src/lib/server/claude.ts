@@ -8,7 +8,12 @@ import type { ResponseStyle } from "$lib/types/chat";
 import { relevantQuotes } from "./knowledge";
 import { defaultPack, getPack, isServable } from "./packs";
 import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
-import { promptBlock } from "./packs/passages";
+import {
+  expandMarkers,
+  expandStream,
+  retrieve,
+  type QuoteRefs,
+} from "./packs/quotes";
 import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
@@ -267,10 +272,12 @@ export async function streamChat(
   // The paraphrase bank is written in Ernest Holmes' idiom and is his alone.
   // Handing it to another teacher's portrayal would put his turns of phrase in
   // her mouth, so only his pack sees it.
-  const quotes = pack.id !== "holmes" ? [] : relevantQuotes(
-    question,
-    int("ANTHROPIC_MAX_QUOTES", 1, 2),
-  ).map((q) => (q.length > 220 ? `${q.slice(0, 219)}…` : q));
+  const quotes =
+    pack.id !== "holmes"
+      ? []
+      : relevantQuotes(question, int("ANTHROPIC_MAX_QUOTES", 1, 2)).map((q) =>
+          q.length > 220 ? `${q.slice(0, 219)}…` : q,
+        );
 
   // These lines are authored paraphrase in Holmes' idiom, not verbatim
   // quotation (see src/lib/server/knowledge.ts). Labelling them "QUOTES" in the
@@ -295,19 +302,43 @@ export async function streamChat(
 
   // The teacher's own words, retrieved for this question. Goes in the dynamic
   // block rather than the cached one: it changes every turn.
-  const passages = promptBlock(pack.id, question);
+  const { block: passages, refs } = retrieve(pack.id, question);
 
   const system = buildSystem(
     `${personaPrompt(pack, style)}\n\n${portrayalRules(pack.name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
     dynamic + passages + crisis,
   );
 
-  return open(
+  const reply = await open(
     system,
     [...history, { role: "user", content: question }],
     int("ANTHROPIC_MAX_TOKENS", 700, 4000),
     signal,
   );
+  // Always wrapped, even with nothing retrieved: the wrapper is also what stops
+  // a model-typed "> " line from rendering as a verified quote.
+  return withQuotes(reply, refs);
+}
+
+/**
+ * Swaps [[Qn]] markers for the stored passages, in the stream and in the final
+ * text alike, so what is shown and what is saved to history match.
+ */
+async function withQuotes(
+  reply: ReplyStream,
+  refs: QuoteRefs,
+): Promise<ReplyStream> {
+  async function* all() {
+    yield reply.first;
+    yield* reply.rest;
+  }
+  const expanded = expandStream(all(), refs);
+  const head = await expanded.next();
+  return {
+    first: head.done ? "" : head.value,
+    rest: expanded,
+    done: reply.done.then((d) => ({ ...d, text: expandMarkers(d.text, refs) })),
+  };
 }
 
 export async function streamTreatment(

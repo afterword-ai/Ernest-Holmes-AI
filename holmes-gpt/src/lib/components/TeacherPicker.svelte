@@ -10,9 +10,11 @@
 {#if show}
   <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
     <label for="teacher" class="text-ink-3">Talking with</label>
+    <!-- The teacher's name is the one thing on this row worth reading at a
+         glance, so it runs 4px above the label and the dates beside it. -->
     <select
       id="teacher"
-      class="min-h-11 rounded-full border border-line bg-surface px-4 font-medium text-ink"
+      class="min-h-11 rounded-full border border-line bg-surface px-4 text-lg font-medium text-ink"
       value={teachers.selected}
       onchange={(e) => teachers.select(e.currentTarget.value)}
     >

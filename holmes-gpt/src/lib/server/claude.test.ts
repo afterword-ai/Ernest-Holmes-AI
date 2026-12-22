@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 // No $env module to mock in SvelteKit 3; the key comes from process.env.
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 
-const { sanitizeHistory } = await import("./claude");
+const { sanitizeHistory, describeError } = await import("./claude");
+const { default: Anthropic } = await import("@anthropic-ai/sdk");
 
 describe("sanitizeHistory", () => {
   it("ignores anything that is not an array of valid turns", () => {
@@ -73,5 +74,49 @@ describe("removeDashes", () => {
     expect(removeDashes("plain text, with commas.")).toBe(
       "plain text, with commas.",
     );
+  });
+});
+
+describe("describeError", () => {
+  const apiError = (status: number, message: string) =>
+    Anthropic.APIError.generate(
+      status,
+      { type: "error", error: { type: "invalid_request_error", message } },
+      undefined,
+      new Headers(),
+    );
+
+  it("treats a spent usage limit as the service being unavailable", () => {
+    const out = describeError(
+      apiError(
+        400,
+        "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.",
+      ),
+    );
+    expect(out).toEqual({
+      status: 503,
+      message:
+        "The assistant is not available right now. Please try again later.",
+      fallback: true,
+    });
+  });
+
+  it("treats a low credit balance as the service being unavailable", () => {
+    const out = describeError(
+      apiError(
+        400,
+        "Your credit balance is too low to access the Anthropic API.",
+      ),
+    );
+    expect(out.status).toBe(503);
+    expect(out.fallback).toBe(true);
+  });
+
+  it("still asks for a rephrase on other bad requests", () => {
+    const out = describeError(
+      apiError(400, "messages: text content blocks must be non-empty"),
+    );
+    expect(out.status).toBe(400);
+    expect(out.message).toMatch(/rephrase/);
   });
 });

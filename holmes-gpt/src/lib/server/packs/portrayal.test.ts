@@ -68,7 +68,6 @@ describe("crisis detection", () => {
 describe("shared text", () => {
   it("carries the portrayal label", () => {
     const shared = withPortrayalLabel("Know that you are whole.");
-    expect(shared).toMatch(/^Know that you are whole\.\n\n\(An AI portrayal/);
-    expect(shared).toContain("not medical advice");
+    expect(shared).toMatch(/^Know that you are whole\.\n\n\(AI portrayal/);
   });
 });

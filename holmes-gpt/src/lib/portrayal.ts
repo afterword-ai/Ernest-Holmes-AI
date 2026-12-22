@@ -20,7 +20,7 @@ export function portrayalEyebrow(name = teacherName()): string {
 
 /** One-line notice under the composer and on anything shared. */
 export function portrayalNotice(name = teacherName()): string {
-  return `An AI portrayal of ${name}, based on their published teaching. Not ${name}, and not medical advice.`;
+  return `AI portrayal of ${name}.`;
 }
 
 /** Appended to text that leaves the app (copy, email), so the label travels with it. */

@@ -20,7 +20,7 @@
   function mailBody(text: string): string {
     const excerpt =
       text.length > MAILTO_BODY_LIMIT ? `${text.slice(0, MAILTO_BODY_LIMIT).trimEnd()}…` : text;
-    return `I wanted to share this with you from Afterword:\n\n${withPortrayalLabel(excerpt)}\n\nHolmesAI · ${location.origin}`;
+    return `I wanted to share this with you from Afterword:\n\n${withPortrayalLabel(excerpt)}\n\nAfterword · ${location.origin}`;
   }
 
   async function send(event: SubmitEvent) {

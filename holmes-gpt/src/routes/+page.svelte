@@ -3,7 +3,6 @@
   import { teachers } from "$lib/state/teachers.svelte";
   import { onMount } from "svelte";
   import BookOpen from "@lucide/svelte/icons/book-open";
-  import Clock from "@lucide/svelte/icons/clock";
   import Quote from "@lucide/svelte/icons/quote";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Composer from "$lib/components/Composer.svelte";
@@ -11,8 +10,6 @@
   import { chat } from "$lib/state/chat.svelte";
   import { history } from "$lib/state/history.svelte";
   import { ui } from "$lib/state/ui.svelte";
-  import type { Quote as QuoteType } from "$lib/types/chat";
-  import { relativeTime } from "$lib/utils/time";
 
   // The opening questions belong to whoever is answering. Until the list loads,
   // fall back to the default teacher's, which the server also defaults to.
@@ -29,33 +26,15 @@
   );
 
   let greeting = $state("Welcome");
-  let quote = $state<QuoteType | null>(null);
 
-  const recent = $derived(history.items.slice(0, 3));
+  // Four at most, so the row can never run past two lines. The pack may offer
+  // more, and the rest are reachable once a conversation has started.
+  const opening = $derived(suggestions.slice(0, 4));
 
-  onMount(async () => {
+  onMount(() => {
     const hour = new Date().getHours();
     greeting = hour < 5 ? "Good evening" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-
-    try {
-      // The reflection bank is authored paraphrase in Ernest Holmes' idiom.
-      // It is his alone: showing it under another teacher's name would put his
-      // phrasing in her mouth.
-      if (teachers.selected && teachers.selected !== "holmes") {
-        quote = null;
-        return;
-      }
-      const res = await fetch("/api/quotes?random=true&limit=1");
-      if (res.ok) quote = (await res.json()).quotes[0] ?? null;
-    } catch {
-      // The card simply stays hidden.
-    }
   });
-
-  async function openRecent(id: string) {
-    const exchange = await history.fetchOne(id);
-    if (exchange) chat.restore(exchange);
-  }
   $effect(() => {
     teachers.load();
   });
@@ -87,71 +66,39 @@
           <Composer autofocus busy={chat.busy} onsend={(t) => chat.send(t)} onstop={() => chat.stop()} />
         </div>
 
-        <ul class="rise mx-auto flex max-w-2xl flex-wrap justify-center gap-2" style="animation-delay: 140ms">
-          {#each suggestions as suggestion (suggestion)}
-            <li>
-              <button type="button" class="chip" onclick={() => chat.send(suggestion)}>
+        <!-- Two lines is the cap. On a phone the row scrolls sideways rather than
+             stacking. From sm up, four chips wrap to at most two rows. -->
+        <ul
+          class="rise -mx-4 flex max-w-2xl snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-auto sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+          style="animation-delay: 140ms"
+        >
+          {#each opening as suggestion (suggestion)}
+            <li class="shrink-0 snap-start sm:shrink">
+              <button type="button" class="chip whitespace-nowrap" onclick={() => chat.send(suggestion)}>
                 {suggestion}
               </button>
             </li>
           {/each}
         </ul>
 
-        <div class="rise grid gap-3 sm:grid-cols-2 lg:grid-cols-3" style="animation-delay: 200ms">
-          <section class="glass card flex flex-col">
-            <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-ink-3">
-              <Clock size={16} /> Jump back in
-            </h2>
-            {#if recent.length}
-              <ul class="-mx-2 flex flex-col">
-                {#each recent as item (item.id)}
-                  <li>
-                    <button
-                      type="button"
-                      class="w-full rounded-xl px-2 py-2 text-left hover:bg-sunken"
-                      onclick={() => openRecent(item.id)}
-                    >
-                      <span class="line-clamp-1 block text-[0.9375rem] font-medium">{item.question}</span>
-                      <span class="block text-xs text-ink-3">{relativeTime(item.createdAt)}</span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-              <button type="button" class="mt-auto pt-3 text-left text-sm text-ink-3 hover:text-ink" onclick={() => ui.open("history")}>
-                View all {history.count} →
-              </button>
-            {:else}
-              <p class="text-sm text-ink-3">Questions you ask will appear here, so you can return to them.</p>
-            {/if}
-          </section>
-
-          <section class="glass card flex flex-col">
-            <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-ink-3">
-              <Quote size={16} /> A reflection
-            </h2>
-            {#if quote}
-              <p class="line-clamp-5 text-[0.9375rem] leading-relaxed">{quote.quote}</p>
-              <p class="mt-2 text-xs text-ink-3">Composed in his tradition, not a quotation.</p>
-            {:else}
-              <p class="text-sm text-ink-3">Reflections in the Science of Mind tradition, one at a time.</p>
-            {/if}
-            <button type="button" class="mt-auto pt-3 text-left text-sm text-ink-3 hover:text-ink" onclick={() => ui.open("quotes")}>
-              More reflections →
-            </button>
-          </section>
-
-          <section class="glass card flex flex-col sm:max-lg:col-span-2">
-            <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-ink-3">
-              <Sparkles size={16} /> Mind treatment
-            </h2>
-            <p class="text-[0.9375rem] leading-relaxed">
-              Create a five-part spiritual treatment for healing, prosperity, peace and more.
-            </p>
-            <button type="button" class="btn btn-soft btn-sm mt-4 self-start md:mt-auto" onclick={() => ui.open("treatment")}>
-              <BookOpen size={15} /> Create a treatment
-            </button>
-          </section>
-        </div>
+        <!-- The three destinations, as a quiet row. They were three large cards
+             here and three chips inside the composer, which said everything
+             twice and made the first screen loud. -->
+        <nav
+          class="rise flex flex-wrap items-center justify-center gap-1"
+          aria-label="Elsewhere in Afterword"
+          style="animation-delay: 200ms"
+        >
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("history")}>
+            <BookOpen size={15} /> History{#if history.count > 0}<span class="text-ink-3">&nbsp;({history.count})</span>{/if}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("quotes")}>
+            <Quote size={15} /> Reflections
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("treatment")}>
+            <Sparkles size={15} /> Treatment
+          </button>
+        </nav>
       </div>
     </div>
   {:else}
@@ -166,7 +113,19 @@
           onsend={(t) => chat.send(t)}
           onstop={() => chat.stop()}
         />
-        <p class="mt-2 text-center text-[0.8125rem] leading-snug font-medium text-ink-2 sm:text-sm">
+        <!-- The destinations follow the composer here too, since they left it. -->
+        <nav class="mt-1 flex flex-wrap items-center justify-center gap-1" aria-label="Elsewhere in Afterword">
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("history")}>
+            <BookOpen size={15} /> History{#if history.count > 0}<span class="text-ink-3">&nbsp;({history.count})</span>{/if}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("quotes")}>
+            <Quote size={15} /> Reflections
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("treatment")}>
+            <Sparkles size={15} /> Treatment
+          </button>
+        </nav>
+        <p class="mt-1 text-center text-[0.8125rem] leading-snug font-medium text-ink-2 sm:text-sm">
           Afterword can make mistakes and is not a substitute for medical or mental-health care.
         </p>
       </div>

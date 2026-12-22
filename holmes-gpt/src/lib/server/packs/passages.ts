@@ -1,16 +1,20 @@
 // Retrieval over a teacher's own published words.
 //
-// The index is built outside this repository by scripts/build_passages.py and
-// bundled as one .jsonl per pack. Each record is a short passage with the work
-// it came from, so an answer can quote and cite instead of paraphrasing.
+// The index is built in the private research repository and is NOT part of this
+// one: each pack is a directory under PACKS_DIR holding one passages.jsonl.
+// Each record is a short passage with the work it came from, so an answer can
+// quote and cite instead of paraphrasing.
+//
+// The app runs without any of them. A pack whose index is missing is simply not
+// servable, so a clone with no packs gives you a working app and an empty
+// teacher list — which is what an outside contributor should get.
 //
 // Only "signed" passages may be quoted as the teacher's words. "introduced"
 // marks a book a teacher wrote an introduction to but did not write: citable as
 // something they introduced, never quotable as them. `quotable()` is the gate.
 
-import eddyRaw from "./eddy/passages.jsonl?raw";
-import holmesRaw from "./holmes/passages.jsonl?raw";
-import hopkinsRaw from "./hopkins/passages.jsonl?raw";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 export type Attribution = "signed" | "introduced";
 
@@ -28,11 +32,15 @@ export interface Passage {
   text: string;
 }
 
-const RAW: Record<string, string> = {
-  eddy: eddyRaw,
-  holmes: holmesRaw,
-  hopkins: hopkinsRaw,
-};
+/** Where the packs are. `packs/` beside the app unless PACKS_DIR says otherwise. */
+export function packsDir(): string {
+  const configured = process.env.PACKS_DIR?.trim();
+  return configured ? resolve(configured) : resolve(process.cwd(), "packs");
+}
+
+function indexPath(packId: string): string {
+  return join(packsDir(), packId, "passages.jsonl");
+}
 
 const STOP = new Set(
   `a an and are as at be but by for from had has have he her his i if in into is it
@@ -66,10 +74,14 @@ interface Index {
 const indexes = new Map<string, Index>();
 
 function build(packId: string): Index {
-  const raw = RAW[packId];
-  if (raw === undefined) {
-    throw new Error(`No passage index bundled for pack "${packId}"`);
+  const path = indexPath(packId);
+  if (!existsSync(path)) {
+    throw new Error(
+      `No passage index for pack "${packId}": nothing at ${path}. ` +
+        `Run scripts/sync-packs.sh, or set PACKS_DIR.`,
+    );
   }
+  const raw = readFileSync(path, "utf8");
 
   const passages: Passage[] = [];
   for (const line of raw.split("\n")) {
@@ -196,9 +208,15 @@ Rules for these passages:
 - If these passages do not answer the question, say that the writing does not address it directly and answer in your own words, unquoted. Do not stretch a passage to cover something it does not say.`;
 }
 
-/** Whether a pack has an index to search. */
+/**
+ * Whether a pack has an index to search.
+ *
+ * Checked on disk every time rather than cached: a deploy can drop a pack in
+ * beside a running app, and a stale "no" would hide a teacher until restart.
+ * Once a pack is loaded the parsed index is cached, so this costs one stat.
+ */
 export function hasPassages(packId: string): boolean {
-  return RAW[packId] !== undefined;
+  return indexes.has(packId) || existsSync(indexPath(packId));
 }
 
 export function passageCount(packId: string): number {

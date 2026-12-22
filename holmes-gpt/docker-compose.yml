@@ -8,6 +8,7 @@
 # /srv/projects/holmes-gpt (root:actions-runner 0750) holds the server-only files:
 #   .env                        ADMIN_PASSWORD=...                  (0640 root:actions-runner)
 #   secrets/anthropic_api_key   the Anthropic key, one line         (0400, owner uid 1001 = svelte)
+#   packs/<teacher>/passages.jsonl  the passage indexes                (0644, readable by uid 1001)
 #
 # Compose mounts the key at /run/secrets/anthropic_api_key, the same path the swarm
 # secret used, so the app (src/lib/server/claude.ts) needs no change.
@@ -30,10 +31,17 @@ services:
     # production; adding them changes request origin handling, so that is its own change.
     environment:
       - DB_DIR=/app/data
+      - PACKS_DIR=/app/packs
     secrets:
       - anthropic_api_key
     volumes:
       - holmes-gpt-data:/app/data
+      # The teacher indexes, which are not in the image and not in git. The
+      # deploy puts them in /srv/projects/holmes-gpt/packs/<teacher>/passages.jsonl
+      # from the private research repo; read-only, because the app never writes
+      # them. A missing directory is not fatal: teachers then answer without
+      # quoting themselves, and the log says so at boot.
+      - ./packs:/app/packs:ro
     restart: unless-stopped
     logging:
       driver: json-file

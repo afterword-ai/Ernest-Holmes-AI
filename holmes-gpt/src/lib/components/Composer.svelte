@@ -4,12 +4,7 @@
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import Square from "@lucide/svelte/icons/square";
   import { MAX_MESSAGE_LENGTH } from "$lib/types/chat";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Film from "@lucide/svelte/icons/film";
-  import UserCheck from "@lucide/svelte/icons/user-check";
-  import { history } from "$lib/state/history.svelte";
   import { CATEGORIES, preferences } from "$lib/state/preferences.svelte";
-  import { ui } from "$lib/state/ui.svelte";
   import type { Category } from "$lib/types/chat";
   import StyleToggle from "./StyleToggle.svelte";
 
@@ -80,34 +75,6 @@
     submit();
   }}
 >
-  <div class="flex items-center justify-between gap-2 px-1 pb-2">
-    <div class="flex gap-1.5">
-      <button type="button" class="chip max-sm:!px-3" aria-label="History" title="History" onclick={() => ui.open("history")}>
-        <BookOpen size={16} /> <span class="hidden sm:inline">History</span>{#if history.count > 0}<span class="hidden text-ink-3 sm:inline">({history.count})</span>{/if}
-      </button>
-      <button type="button" class="chip max-sm:!px-3" aria-label="Quotes" title="Quotes" onclick={() => ui.open("quotes")}>
-        <Film size={16} /> <span class="hidden sm:inline">Quotes</span>
-      </button>
-      <button type="button" class="chip max-sm:!px-3" aria-label="Treatment" title="Treatment" onclick={() => ui.open("treatment")}>
-        <UserCheck size={16} /> <span class="hidden sm:inline">Treatment</span>
-      </button>
-    </div>
-
-    <label class="flex items-center gap-2 text-sm text-ink-3">
-      <span class="sr-only sm:not-sr-only">Topic</span>
-      <select
-        class="field !min-h-9 w-auto cursor-pointer !rounded-full !py-1 !pr-8 !pl-3 text-sm capitalize"
-        value={preferences.category}
-        onchange={(e) => preferences.setCategory(e.currentTarget.value as Category | "auto")}
-      >
-        <option value="auto">Auto</option>
-        {#each CATEGORIES as c (c)}
-          <option value={c}>{c}</option>
-        {/each}
-      </select>
-    </label>
-  </div>
-
   <label for="composer" class="sr-only">Your question</label>
   <textarea
     id="composer"
@@ -124,8 +91,26 @@
     class="block max-h-[200px] w-full resize-none bg-transparent px-2 pt-1.5 pb-2 text-base leading-relaxed text-ink outline-none placeholder:text-ink-3"
   ></textarea>
 
+  <!-- One row of controls, and only things that shape the message being written.
+       History, Quotes and Treatment are destinations, so they sit in the page
+       footer instead. -->
   <div class="flex items-center justify-between gap-3 pt-1">
-    <StyleToggle />
+    <div class="flex min-w-0 items-center gap-2">
+      <StyleToggle />
+      <label class="flex min-w-0 items-center gap-1.5 text-sm text-ink-3">
+        <span class="sr-only">Topic</span>
+        <select
+          class="field !min-h-9 w-auto max-w-[9rem] cursor-pointer truncate !rounded-full !py-1 !pr-7 !pl-3 text-sm capitalize"
+          value={preferences.category}
+          onchange={(e) => preferences.setCategory(e.currentTarget.value as Category | "auto")}
+        >
+          <option value="auto">Any topic</option>
+          {#each CATEGORIES as c (c)}
+            <option value={c}>{c}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
 
     <div class="flex items-center gap-3">
       {#if nearLimit}

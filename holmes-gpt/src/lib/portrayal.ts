@@ -13,14 +13,14 @@ export function teacherName(): string {
   return teachers.current?.name ?? DEFAULT_TEACHER_NAME;
 }
 
-/** Short label shown above every answer. */
-export function portrayalEyebrow(name = teacherName()): string {
-  return `AI portrayal of ${name}`;
+/** Short label shown above every answer. The role, not a disclaimer. */
+export function portrayalEyebrow(): string {
+  return "AI Practitioner";
 }
 
-/** One-line notice under the composer and on anything shared. */
+/** Carried on anything that leaves the app, where the context does not travel. */
 export function portrayalNotice(name = teacherName()): string {
-  return `AI portrayal of ${name}.`;
+  return `AI Practitioner · ${name}`;
 }
 
 /** Appended to text that leaves the app (copy, email), so the label travels with it. */

@@ -13,7 +13,6 @@
   import { chat } from "$lib/state/chat.svelte";
   import Logo from "./Logo.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
-  import { portrayalEyebrow } from "$lib/portrayal";
 
   const links = [
     { href: "/about", label: "About", icon: Info },
@@ -54,7 +53,7 @@
       <Logo size={34} priority />
       <span class="leading-tight">
         <span class="block text-[1.05rem] font-bold tracking-tight">Afterword</span>
-        <span class="hidden text-xs text-ink-3 sm:block">{portrayalEyebrow()}</span>
+        <span class="hidden text-xs text-ink-3 sm:block">Conversations with history&rsquo;s teachers</span>
       </span>
     </a>
 

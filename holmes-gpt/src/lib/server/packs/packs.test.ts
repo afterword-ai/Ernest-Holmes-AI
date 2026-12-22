@@ -53,9 +53,11 @@ describe("teacher packs", () => {
     }
   });
 
-  it("tells every portrayal it is not the person", () => {
+  it("makes no persona recite the label or claim to be the person", () => {
     for (const pack of servablePacks()) {
-      expect(pack.persona.compact.toLowerCase()).toContain("ai portrayal");
+      const compact = pack.persona.compact.toLowerCase();
+      expect(compact).not.toContain("ai portrayal");
+      expect(compact).not.toMatch(/you are (ernest|emma)/);
     }
   });
 

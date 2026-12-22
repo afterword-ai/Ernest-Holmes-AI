@@ -1,6 +1,6 @@
 {
-  "$name": "HolmesAI Design Tokens v1",
-  "$source": "holmes-gpt/src/app.css (PR #19 redesign), verified against the deployed stylesheet at ernestholmes.us",
+  "$name": "Afterword Design Tokens v2",
+  "$source": "holmes-gpt/src/app.css (PR #19 redesign), verified against the deployed stylesheet. Rescoped to Afterword 2026-12-21; no token value changed.",
   "color": {
     "brand": {
       "indigo": "#3B2A6B",
@@ -147,21 +147,22 @@
     "clearspace": "the radius of the sun's disc (~16% of mark height) on all sides",
     "minSize": "24px tall transparent mark; 32px for the tile; below that use the tile or no mark",
     "files": {
-      "primaryTile": "assets/holmesai-icon-tile.svg (7-ray, self-grounded, >=32px)",
-      "smallTile": "assets/holmesai-icon-tile-small.svg (5-ray, self-grounded, <32px)",
-      "transparent": "assets/holmesai-icon-indigo.svg (7-ray, light grounds only, >=24px)",
+      "primaryTile": "assets/afterword-icon-tile.svg (7-ray, self-grounded, >=32px)",
+      "smallTile": "assets/afterword-icon-tile-small.svg (5-ray, self-grounded, <32px)",
+      "transparent": "assets/afterword-icon-indigo.svg (7-ray, light grounds only, >=24px)",
       "raster": [
-        "assets/holmesai-icon-tile-512.png",
-        "assets/holmesai-icon-tile-192.png",
-        "assets/holmesai-icon-tile-180.png"
+        "assets/afterword-icon-tile-512.png",
+        "assets/afterword-icon-tile-192.png",
+        "assets/afterword-icon-tile-180.png"
       ],
-      "favicon": "assets/holmesai-icon-tile-48.ico (5-ray, 16/32/48 frames)",
+      "favicon": "assets/afterword-icon-tile-48.ico (5-ray, 16/32/48 frames)",
       "inProduct": "Logo.svelte, inline, 7-ray, book follows --logo-body",
       "darkGround": "either tile — both are self-grounded; no transparent white-book file exists and none is needed",
       "legacy": "assets/legacy-* — pre-redesign serif lockup, not for use",
-      "sizeTest": "assets/variant-size-test.png — reference sheet, not artwork"
+      "sizeTest": "assets/variant-size-test.png — reference sheet, not artwork",
+      "renamed": "holmesai-* to afterword-* on 2026-12-21. Bytes unchanged."
     },
-    "wordmark": "live type: Satoshi Bold 'HolmesAI' + 0.75rem tagline in --ink-3; no current lockup file",
+    "wordmark": "live type: Satoshi Bold wordmark + 0.75rem line in --ink-3; no lockup file. The UI still sets it as 'HolmesAI'; see BRAND.md inconsistency 1.",
     "canonical": {
       "note": "Superseded by sizeLaw. 'Which drawing is canonical' was the wrong question — both are, at different sizes.",
       "measured": "Ray counts verified by gold connected-component analysis, validated against a render of the known five-ray tile.",
@@ -176,18 +177,20 @@
         "rays": 7,
         "spacing": "30deg",
         "useAt": ">=32px",
-        "file": "assets/holmesai-icon-tile.svg (self-grounded), assets/holmesai-icon-indigo.svg (transparent, light grounds)"
+        "file": "assets/afterword-icon-tile.svg (self-grounded), assets/afterword-icon-indigo.svg (transparent, light grounds)"
       },
       "small": {
         "rays": 5,
         "spacing": "45deg",
         "useAt": "<32px, and every favicon/.ico whatever its frame size",
-        "file": "assets/holmesai-icon-tile-small.svg, assets/holmesai-icon-tile-48.ico"
+        "file": "assets/afterword-icon-tile-small.svg, assets/afterword-icon-tile-48.ico"
       },
       "evidence": "assets/variant-size-test.png — 16px: both collapse, 5-ray marginally better; 20-24px: clear win for 5-ray; 32px: both read; 48px+: 7-ray plainly finer.",
       "faviconNote": "A favicon file ships one drawing across all its frames, so the .ico is 5-ray at 16, 32 and 48 alike; splitting drawings inside one .ico would change the icon's shape as the OS picks a frame.",
       "history": "The 5-ray favicon was briefly re-cut to 7 rays on 2026-11-18 and reverted the same day: at 16px the 7 thin rays merged into a featureless mound. Ryan then set this law. Shipping favicons are byte-identical to their pre-re-cut originals."
-    }
+    },
+    "meaning": "A sun rising out of an open book. The book is any teacher's book, the sun is what a reader takes from it. No likeness, no initials, no tradition's symbol.",
+    "scope": "Afterword's platform mark. Ryan ruled 2026-12-21 that it carries the platform unchanged. A teacher gets no mark and is never locked up with it."
   },
   "downstream": {
     "supportDesk": {
@@ -197,5 +200,63 @@
       "SUPPORT_ERNESTHOLMES_MARK": "the canonical seven-ray mark, served publicly; light grounds only, so the desk's grounds must be pinned light",
       "groundWarning": "The desk themes itself dark under prefers-color-scheme. The brandbar ground is overridable per product, but the sign-in page mark and the favicon are not — both fall back to the desk's own theme."
     }
+  },
+  "$product": {
+    "name": "Afterword",
+    "what": "A platform for talking with historical teachers, drawn from their public-domain writing.",
+    "packs": "holmes-gpt/src/lib/server/packs/ - one folder per teacher. holmes is in service, hopkins is in review.",
+    "policy": "policy/TEACHER-POLICY.md",
+    "perTeacherTheming": "none, by design. The Pack type carries no colour, mark or typeface. See BRAND.md 'One system, every teacher'."
+  },
+  "dawnWash": {
+    "token": "--backdrop",
+    "status": "brand element, named 2026-12-21. Promoted from decorative.",
+    "mount": ".backdrop - position fixed, z-index -1, pointer-events none, mounted once globally.",
+    "light": [
+      "peach rgba(255,140,120,.42) bottom left",
+      "pink rgba(255,150,190,.40) bottom right",
+      "periwinkle rgba(165,160,255,.35) top left",
+      "sky rgba(150,190,255,.35) top right",
+      "over --paper"
+    ],
+    "dark": [
+      "ember rgba(214,112,70,.55) from the bottom edge",
+      "violet rgba(120,90,210,.35) lower right",
+      "over a navy-to-slate linear ramp"
+    ],
+    "rules": [
+      "It is a ground, not a surface. Content sits on --surface-glass above it.",
+      "No unboxed text, transparent mark or control sits on it.",
+      "No swatch is cropped out of it. There is no --peach token, by design.",
+      "The stops are the artwork. Do not reorder, recolour or re-angle them.",
+      "A page sets no background of its own and mounts no second backdrop."
+    ]
+  },
+  "portrayalLabel": {
+    "source": "holmes-gpt/src/lib/portrayal.ts",
+    "authority": "policy/TEACHER-POLICY.md section 3",
+    "eyebrow": {
+      "export": "PORTRAYAL_EYEBROW",
+      "text": "AI portrayal of <teacher>",
+      "where": "above every answer",
+      "style": ".eyebrow, 0.75rem, 0.12em, uppercase, --ink-3"
+    },
+    "notice": {
+      "export": "PORTRAYAL_NOTICE",
+      "where": "under the composer",
+      "style": "text-xs text-ink-3"
+    },
+    "travelling": {
+      "export": "withPortrayalLabel()",
+      "where": "anything copied, shared or emailed",
+      "style": "plain text"
+    },
+    "rules": [
+      "Never smaller than 0.75rem and never lighter than --ink-3.",
+      "Never gold, never a badge, never dismissible.",
+      "Any surface that sends text out of the app calls withPortrayalLabel().",
+      "Generated speech is never formatted as a quotation."
+    ],
+    "known": "TEACHER_NAME is hard-coded to Ernest Holmes and the notice says 'his'. Both must come from the pack when the teacher picker lands."
   }
 }

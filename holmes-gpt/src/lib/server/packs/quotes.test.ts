@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "$lib/utils/markdown";
-import type { Passage } from "./passages";
+import { hasPassages, type Passage } from "./passages";
 import {
   expandMarkers,
   expandStream,
@@ -80,7 +80,11 @@ describe("model-typed quote lines", () => {
   });
 });
 
-describe("retrieval prompt", () => {
+// Needs the private indexes on disk (scripts/sync-packs.sh); a clone without
+// them skips, as passages.test.ts does.
+const withPacks = hasPassages("holmes") ? describe : describe.skip;
+
+withPacks("retrieval prompt", () => {
   it("makes quoting optional and forbids typing the passage", () => {
     const { block, refs: r } = retrieve("holmes", "fear faith");
     expect(r.size).toBeGreaterThan(0);

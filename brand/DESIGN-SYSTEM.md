@@ -223,13 +223,16 @@ Three forms, from `holmes-gpt/src/lib/portrayal.ts`. They are a component of the
 
 | Form | Export | Rendered by | Styled as |
 |---|---|---|---|
-| Eyebrow | `PORTRAYAL_EYEBROW` | `Message.svelte`, above every answer | `.eyebrow` |
-| Notice | `PORTRAYAL_NOTICE` | `Composer.svelte`, under the input | `text-xs text-ink-3` |
+| Eyebrow | `portrayalEyebrow()` | `Message.svelte`, above every answer | `.eyebrow` |
+| Notice | `portrayalNotice(name)` | nothing today | `text-xs text-ink-3` when it returns |
 | Travelling label | `withPortrayalLabel()` | `SharePanel.svelte`, on copy and email | plain text |
 
 Three things to hold to. The label takes `--ink-3` and no smaller size than `0.75rem`. It is never gold, never a
 badge, never dismissible. Any new surface that sends text out of the app calls `withPortrayalLabel()` rather than
 composing its own string.
+
+The wording that ships says "AI Practitioner" and no longer matches policy §3. [BRAND.md](BRAND.md) records that
+and leaves the call to Ryan. Nothing in the CSS changes either way, so this stays a content decision.
 
 ### The brand mark
 `Logo.svelte` draws the mark inline and themes the book through `--logo-body`. It is the seven-ray drawing, which

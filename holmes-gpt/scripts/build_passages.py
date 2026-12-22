@@ -24,7 +24,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PACKS = HERE.parent / "src" / "lib" / "server" / "packs"
+# The indexes are data, not source: they live outside the repository, in the
+# directory the app reads at runtime. See docs/PACKS.md.
+PACKS = Path(os.environ.get("PACKS_DIR") or (HERE.parent / "packs")).resolve()
 
 # Lines the scan's publisher inserted. They are not the author's text and must
 # never reach a passage that the model may quote.
@@ -217,7 +219,7 @@ def main():
     words = sum(len(r["text"].split()) for r in records)
     print(f"{pack}: {len(records)} passages, {signed} signed, {cited} with a page")
     print(f"       {words:,} words indexed" + (f" of {total_words:,} in the corpus" if total_words else ""))
-    print(f"       -> {dest.relative_to(HERE.parent)}")
+    print(f"       -> {dest}")
 
 
 if __name__ == "__main__":

@@ -6,28 +6,26 @@ import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./portrayal";
 describe("portrayal rules", () => {
   const rules = portrayalRules("Ernest Holmes");
 
-  it("names the teacher and says the portrayal is not them", () => {
-    expect(rules).toContain("AI portrayal of Ernest Holmes");
-    expect(rules).toContain("you are not Ernest Holmes");
+  it("keeps quotation honest", () => {
+    expect(rules).toContain("Quote only from passages supplied to you as quotable");
+    expect(rules).toContain("no book, page or year attached to it");
   });
 
-  it("covers the policy points the prompt can enforce", () => {
-    for (const phrase of [
-      "Never present wording you are composing as a quotation",
-      "goes beyond anything",
-      "Never endorse",
-      "Never suggest skipping, delaying or stopping medical treatment",
-      "historical context",
-      "mocking, sexual or degrading",
-    ]) {
-      expect(rules).toContain(phrase);
-    }
+  it("keeps the healing rule", () => {
+    expect(rules).toContain("never promise that an illness will be cured");
+    expect(rules).toContain("stop, delay or refuse medical care");
+  });
+
+  it("shapes behaviour without scripting a recital", () => {
+    expect(rules).toContain("Do not raise it unasked");
+    expect(rules).toContain("No apology, no set phrase");
+    expect(rules).toContain("historical context");
+    expect(rules).toContain("mockingly, sexually or degradingly");
   });
 
   it("no longer tells the model it is the man himself", () => {
     expect(HOLMES_SYSTEM_PROMPT).not.toMatch(/You ARE Ernest Holmes/);
-    expect(HOLMES_SYSTEM_PROMPT).toContain("AI portrayal of Ernest Holmes");
-    expect(HOLMES_COMPACT_PROMPT).toContain("not the man himself");
+    expect(HOLMES_COMPACT_PROMPT).toMatch(/^You speak as Ernest Holmes/);
   });
 });
 
@@ -68,7 +66,6 @@ describe("crisis detection", () => {
 describe("shared text", () => {
   it("carries the portrayal label", () => {
     const shared = withPortrayalLabel("Know that you are whole.");
-    expect(shared).toMatch(/^Know that you are whole\.\n\n\(An AI portrayal/);
-    expect(shared).toContain("not medical advice");
+    expect(shared).toMatch(/^Know that you are whole\.\n\n\(AI Practitioner · Ernest Holmes\)$/);
   });
 });

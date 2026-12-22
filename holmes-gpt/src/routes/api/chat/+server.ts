@@ -34,6 +34,7 @@ export const POST: RequestHandler = async (event) => {
     history?: unknown;
     style?: unknown;
     category?: unknown;
+    teacher?: unknown;
   };
   try {
     body = await request.json();
@@ -67,7 +68,12 @@ export const POST: RequestHandler = async (event) => {
 
   try {
     const reply = await streamChat(
-      { question, history: sanitizeHistory(body.history), style },
+      {
+        question,
+        history: sanitizeHistory(body.history),
+        style,
+        packId: typeof body.teacher === "string" ? body.teacher : undefined,
+      },
       abort.signal,
     );
 

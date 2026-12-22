@@ -1,10 +1,11 @@
+import { eddy } from "./eddy";
 import { holmes } from "./holmes";
 import { hopkins } from "./hopkins";
 import type { Pack, PackPersona } from "./types";
 
 export type { Pack, PackPersona, PackSource, PackSources } from "./types";
 
-const PACKS: readonly Pack[] = [holmes, hopkins];
+const PACKS: readonly Pack[] = [holmes, hopkins, eddy];
 
 /** The pack ernestholmes.us serves. Until the picker lands, every conversation uses it. */
 export const DEFAULT_PACK_ID = "holmes";

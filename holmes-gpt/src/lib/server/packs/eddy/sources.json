@@ -1,0 +1,136 @@
+{
+  "teacher": "Mary Baker Eddy",
+  "corpusRoot": "new-thought-research/people/mary-baker-eddy/sources/clean",
+  "note": "Scans from the Internet Archive; cleaning, page recovery and per-work checks are recorded in that folder's REPORT.md and in research/sourcing.md. sha256 and word counts are of the cleaned files. Where a scan is a modern reprint, year is the work's first publication and no page is recorded. Christ and Christmas (OCR unusable), a duplicate Pulpit and Press scan, and the Science and Health testimonials chapter are excluded.",
+  "works": [
+    {
+      "slug": "science-and-health-1910",
+      "title": "Science and Health with Key to the Scriptures",
+      "author": "Mary Baker Eddy",
+      "year": 1910,
+      "edition": "Final edition (Allison V. Stewart)",
+      "pages": 599,
+      "words": 167969,
+      "sha256": "f506cb7250c5cf225476a6c1113f9e9346db8041955c4711c2a734812b33ed36",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "sciencehealthwit00eddy_9.txt",
+      "caveats": [
+        "Indexed from the 1910 final edition. Chapter XVIII, \"Fruitage\", is excluded: those are readers' testimonials, not her words.",
+        "Public domain rests on United Christian Scientists v. Christian Science Bd. of Directors, 829 F.2d 1152 (D.C. Cir. 1987), which held Private Law 92-60 unconstitutional and found the 1910 edition was never copyrighted. This printing carries no notice. Certiorari history not yet checked on a citator."
+      ]
+    },
+    {
+      "slug": "miscellaneous-writings-1896",
+      "title": "Miscellaneous Writings, 1883–1896",
+      "author": "Mary Baker Eddy",
+      "year": 1896,
+      "edition": "1897 printing",
+      "words": 105867,
+      "sha256": "974f7b8ed56c5ae56bfab340024e96d63b39dc81681d56d48d616c4868392797",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "miscellaneouswri00eddy_2.txt",
+      "caveats": [
+        "Chapter XII, \"Letters from those healed by reading Science and Health\" (pp. 400 to the end), is split out of the cleaned text and never indexed: those are readers' words, not hers, and they are the corpus' most direct cure claims."
+      ]
+    },
+    {
+      "slug": "christian-healing-1886",
+      "title": "Christian Healing and Other Writings",
+      "author": "Mary Baker Eddy",
+      "year": 1886,
+      "edition": "Modern reprint of the 1886 text",
+      "words": 57675,
+      "sha256": "865197c880330d6bfd3c0896887e17fec76be9711b2c3d344670feac8438261d",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "christianhealing0000eddy.txt",
+      "caveats": [
+        "Year is first publication; the scan is a modern reprint, which adds no copyright to her text. Its pagination is not the original's, so no page is recorded for any passage from it. Replace with an original printing when one is found."
+      ]
+    },
+    {
+      "slug": "christian-science-versus-pantheism-1898",
+      "title": "Christian Science versus Pantheism, with Messages 1900–1902",
+      "author": "Mary Baker Eddy",
+      "year": 1898,
+      "words": 24397,
+      "sha256": "0afbc8eeae243a7fb1bb0c005ef3ac7a2e50fcf7b2f6011d95b3a88a20b34c19",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "christianscience00eddy.txt",
+      "caveats": [
+        "No printed page numbers were recoverable from this scan. Passages cite the work alone."
+      ]
+    },
+    {
+      "slug": "pulpit-and-press-1895",
+      "title": "Pulpit and Press",
+      "author": "Mary Baker Eddy",
+      "year": 1895,
+      "edition": "1906 printing",
+      "words": 22309,
+      "sha256": "b0c0644f1715a7360ae42e05c0a7af5679ac5bc322ef0973be74a096b5d88c08",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "pulpitpress00eddy_0.txt"
+    },
+    {
+      "slug": "retrospection-and-introspection-1891",
+      "title": "Retrospection and Introspection",
+      "author": "Mary Baker Eddy",
+      "year": 1891,
+      "edition": "1892 printing",
+      "words": 21617,
+      "sha256": "3bbcb4ebf0f5caaa24db3669b2b03e25d53eb58eaea2f9dd804844bcd47312ca",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "retrospectionint00eddy.txt"
+    },
+    {
+      "slug": "unity-of-good-1888",
+      "title": "Unity of Good",
+      "author": "Mary Baker Eddy",
+      "year": 1888,
+      "edition": "Author's printing",
+      "words": 14560,
+      "sha256": "a26978ed1c6e8e52ecf2269e81b406e4478a7887307385500734555c990a6104",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "unityofgoodunrea00eddy.txt",
+      "caveats": [
+        "The bound-in Science and Health advertisement is excluded from the cleaned text."
+      ]
+    },
+    {
+      "slug": "rudimental-divine-science-1891",
+      "title": "Rudimental Divine Science",
+      "author": "Mary Baker Eddy",
+      "year": 1891,
+      "edition": "1908 printing",
+      "words": 4185,
+      "sha256": "2f4a39bea9ff2fefe04d877809e237a0b874259154aaa08f8ca6d7514ea24843",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "rudimentaldivine00eddy_0.txt",
+      "caveats": [
+        "The volume's second work, No and Yes, is not yet indexed."
+      ]
+    },
+    {
+      "slug": "message-to-the-mother-church-1900",
+      "title": "Message to The Mother Church, June 1900",
+      "author": "Mary Baker Eddy",
+      "year": 1900,
+      "words": 4299,
+      "sha256": "67d347831b5fe0367e8eb91678da07a1429f34e6c39763abed1e28d07c60ca63",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "corpusFile": "messagetomother00eddygoog.txt",
+      "caveats": [
+        "Running heads survive on part of the scan only, so about two thirds of its passages cite the work without a page."
+      ]
+    }
+  ]
+}

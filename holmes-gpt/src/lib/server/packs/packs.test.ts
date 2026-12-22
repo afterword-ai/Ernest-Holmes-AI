@@ -19,11 +19,49 @@ describe("teacher packs", () => {
     expect(pack.persona.treatment).toBe(TREATMENT_PROMPT);
   });
 
+  it("serves every pack that has a persona", () => {
+    for (const id of ["holmes", "hopkins", "eddy"]) {
+      const pack = getPack(id);
+      expect(pack).toBeDefined();
+      expect(isServable(pack!)).toBe(true);
+    }
+    expect(servablePacks().map((p) => p.id).sort()).toEqual([
+      "eddy",
+      "holmes",
+      "hopkins",
+    ]);
+  });
+
   it("never serves a pack that is in review or has no persona", () => {
-    const hopkins = getPack("hopkins");
-    expect(hopkins).toBeDefined();
-    expect(isServable(hopkins!)).toBe(false);
-    expect(servablePacks().map((p) => p.id)).toEqual(["holmes"]);
+    // The gate itself, independent of who currently passes it: a pack with no
+    // written portrayal must never reach a conversation, however complete its
+    // sources are.
+    const inReview = { ...getPack("holmes")!, status: "in-review" as const };
+    expect(isServable(inReview)).toBe(false);
+
+    const noPersona = { ...getPack("holmes")!, persona: undefined };
+    expect(isServable(noPersona)).toBe(false);
+  });
+
+  it("gives every servable pack all four voice prompts", () => {
+    for (const pack of servablePacks()) {
+      for (const key of [
+        "full",
+        "compact",
+        "modernFull",
+        "modernCompact",
+      ] as const) {
+        expect(pack.persona[key].length).toBeGreaterThan(80);
+      }
+    }
+  });
+
+  it("makes no persona recite the label or claim to be the person", () => {
+    for (const pack of servablePacks()) {
+      const compact = pack.persona.compact.toLowerCase();
+      expect(compact).not.toContain("ai portrayal");
+      expect(compact).not.toMatch(/you are (ernest|emma)/);
+    }
   });
 
   it("has unique ids", () => {

@@ -2,6 +2,7 @@ import type { ChatMessage, HistoryExchange } from "$lib/types/chat";
 import { uid } from "$lib/utils/id";
 import { history } from "./history.svelte";
 import { preferences } from "./preferences.svelte";
+import { teachers } from "./teachers.svelte";
 
 const CONNECTION_LOST = "The connection was interrupted.";
 
@@ -73,6 +74,7 @@ class ChatState {
           history: history_,
           style: preferences.style,
           category: preferences.category,
+          teacher: teachers.selected,
         }),
       });
 

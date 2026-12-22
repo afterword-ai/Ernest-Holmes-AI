@@ -324,7 +324,7 @@ export async function streamChat(
  * Swaps [[Qn]] markers for the stored passages, in the stream and in the final
  * text alike, so what is shown and what is saved to history match.
  */
-async function withQuotes(
+export async function withQuotes(
   reply: ReplyStream,
   refs: QuoteRefs,
 ): Promise<ReplyStream> {
@@ -334,11 +334,14 @@ async function withQuotes(
   }
   const expanded = expandStream(all(), refs);
   const head = await expanded.next();
-  return {
-    first: head.done ? "" : head.value,
-    rest: expanded,
-    done: reply.done.then((d) => ({ ...d, text: expandMarkers(d.text, refs) })),
-  };
+  const done = reply.done.then((d) => ({
+    ...d,
+    text: expandMarkers(d.text, refs),
+  }));
+  // Same guard as open(): a visitor who closes the tab aborts the stream, and
+  // an unawaited rejection here would take the whole server down.
+  done.catch(() => {});
+  return { first: head.done ? "" : head.value, rest: expanded, done };
 }
 
 export async function streamTreatment(

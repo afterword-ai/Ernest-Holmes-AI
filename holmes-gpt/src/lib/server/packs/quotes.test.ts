@@ -107,3 +107,24 @@ describe("retrieval prompt", () => {
     expect(expandMarkers(`[[${label}]]`, r)).toBe(quoteBlock(p));
   });
 });
+
+describe("aborted replies", () => {
+  it("do not leave an unhandled rejection behind", async () => {
+    const { withQuotes } = await import("../claude");
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => unhandled.push(e);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      async function* rest() {
+        yield " more";
+      }
+      const done = Promise.reject(new Error("Request was aborted."));
+      done.catch(() => {});
+      await withQuotes({ first: "Hello", rest: rest(), done }, refs);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+});

@@ -8,6 +8,7 @@
 // marks a book a teacher wrote an introduction to but did not write: citable as
 // something they introduced, never quotable as them. `quotable()` is the gate.
 
+import eddyRaw from "./eddy/passages.jsonl?raw";
 import holmesRaw from "./holmes/passages.jsonl?raw";
 import hopkinsRaw from "./hopkins/passages.jsonl?raw";
 
@@ -28,6 +29,7 @@ export interface Passage {
 }
 
 const RAW: Record<string, string> = {
+  eddy: eddyRaw,
   holmes: holmesRaw,
   hopkins: hopkinsRaw,
 };

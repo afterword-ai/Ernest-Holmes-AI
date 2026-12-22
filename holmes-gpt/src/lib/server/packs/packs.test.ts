@@ -19,11 +19,14 @@ describe("teacher packs", () => {
     expect(pack.persona.treatment).toBe(TREATMENT_PROMPT);
   });
 
-  it("serves Hopkins now that she has a persona", () => {
-    const hopkins = getPack("hopkins");
-    expect(hopkins).toBeDefined();
-    expect(isServable(hopkins!)).toBe(true);
+  it("serves every pack that has a persona", () => {
+    for (const id of ["holmes", "hopkins", "eddy"]) {
+      const pack = getPack(id);
+      expect(pack).toBeDefined();
+      expect(isServable(pack!)).toBe(true);
+    }
     expect(servablePacks().map((p) => p.id).sort()).toEqual([
+      "eddy",
       "holmes",
       "hopkins",
     ]);

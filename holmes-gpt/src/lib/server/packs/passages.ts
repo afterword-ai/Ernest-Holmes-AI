@@ -5,9 +5,12 @@
 // Each record is a short passage with the work it came from, so an answer can
 // quote and cite instead of paraphrasing.
 //
-// The app runs without any of them. A pack whose index is missing is simply not
-// servable, so a clone with no packs gives you a working app and an empty
-// teacher list — which is what an outside contributor should get.
+// The app runs without any of them, and every teacher stays listed: a pack is
+// servable on its status and persona, not on its index. A teacher whose index
+// is missing answers in their own idiom and quotes nothing, and
+// hooks.server.ts names them in the log at boot. That is what an outside
+// contributor gets from a clone with no packs — a running app they can work on,
+// which is the point of keeping the corpora out of this repository.
 //
 // Only "signed" passages may be quoted as the teacher's words. "introduced"
 // marks a book a teacher wrote an introduction to but did not write: citable as

@@ -106,8 +106,25 @@ files handled the same way. They must be readable by uid 1001 (`svelte`).
 Deploying a new corpus is therefore a file copy and a restart, with no rebuild
 of the image. Deploying new code does not touch the corpora.
 
-**Not yet decided:** how the files get onto the server. Today it would be a
-manual copy. The options are a release artifact published from the private repo
-and pulled by the deploy job, or a checkout of the private repo on the runner.
-Whichever it becomes, record the sha256 of each index with the deploy, so a
-citation on the live site can be traced to an exact build of an exact text.
+**Not yet decided:** how the files get onto the live server. Today it would be
+a manual copy. The options are a release artifact published from
+`afterword-packs` and pulled by the deploy job, or a checkout of that repo on
+the runner. Whichever it becomes, it belongs to the **live** stage only, along
+with its token and a `packs.lock.json` the fetch checks each file against.
+Record the sha256 of every index with the deploy, so a citation on the live
+site traces to an exact build of an exact text.
+
+## Staging
+
+Staging runs at `staging.ernestholmes.us` on kamatera1 and **reads live's packs
+directory**. That makes the staging deploy read-only on packs: it verifies the
+indexes are present and refuses to deploy if they are not, but it never
+fetches, installs or rolls them back. A staging run that could write that
+directory would be changing what the live site quotes.
+
+The consequence is worth stating plainly, because it cuts against staging-first:
+**a new or rebuilt index cannot be reviewed on staging before live serves it.**
+Corpus review has to happen earlier — in the research repo, or locally with
+`PACKS_DIR` pointed somewhere else. If that becomes the thing that hurts, giving
+staging its own directory is two lines of compose, and the deploy already
+refuses loudly when an index is missing.

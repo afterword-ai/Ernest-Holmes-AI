@@ -1,7 +1,9 @@
-/* HolmesAI Design Tokens v1 — CSS custom properties.
+/* Afterword Design Tokens v2 - CSS custom properties.
    Source of truth: holmes-gpt/src/app.css (verified against the deployed stylesheet
    at ernestholmes.us). This file is the portable transcription for downstream
-   surfaces — support desk, email, decks, docs. Change one, change the other.
+   surfaces: support desk, email, decks, docs. Change one, change the other.
+   No token value changed when the brand was rescoped from HolmesAI to Afterword
+   on 2026-12-21. A teacher pack carries no colour of its own, by design.
 
    Load Satoshi (ITF Free Font License) before use; see holmes-gpt/static/fonts/.
    Default = light ("paper"); [data-theme="dark"] flips to the twilight theme. */
@@ -66,7 +68,9 @@
   --shadow-card: var(--shadow-md);
   --shadow-float: var(--shadow-lg);
 
-  /* decorative only — never behind unboxed text, never meaningful */
+  /* the dawn wash: a brand element, not decoration. A ground, never a surface.
+     Nothing unboxed sits on it, and no swatch is cropped out of it. There is no
+     --peach token on purpose. See BRAND.md "The dawn wash". */
   --backdrop:
     radial-gradient(60% 45% at 0% 100%, rgba(255, 140, 120, 0.42), transparent 70%),
     radial-gradient(55% 45% at 100% 100%, rgba(255, 150, 190, 0.4), transparent 70%),

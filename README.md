@@ -56,11 +56,24 @@ Node 20+.
 ```bash
 cd holmes-gpt
 npm install
-cp env.example .env   # then add your Anthropic key
+scripts/fetch_packages.sh   # the author packages, see below
+cp env.example .env         # then add your Anthropic key
 npm run dev
 ```
 
 The SQLite database is created on first run.
+
+### The author packages
+
+Each pack's `passages.jsonl` is the built passage index the teachers quote from. Those files are not
+in this repository. They live in `afterword-ai/afterword-packs`, which is private: the texts behind
+them are public domain, the cleaned and segmented index is the work, and the files are large enough
+to make a public clone unpleasant.
+
+`scripts/fetch_packages.sh` pulls them into place, here and in the production build. It needs read
+access to that repository through the `gh` CLI, a deploy key, or `AFTERWORD_PACKAGES_TOKEN`. They are
+imported with Vite's `?raw`, so a build without them fails rather than shipping a pack that can
+quote nothing.
 
 ### Environment
 

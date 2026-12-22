@@ -1,0 +1,4 @@
+
+# Built author packages. They live in afterword-ai/afterword-packs, which is private.
+# Pull them in with holmes-gpt/scripts/fetch_packages.sh before building.
+holmes-gpt/src/lib/server/packs/*/passages.jsonl

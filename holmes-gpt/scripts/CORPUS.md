@@ -125,11 +125,21 @@ Not yet included: Emerson's poems, journals and letters; Thoreau's journals.
 
 Shelf holds every corpus: the reading pages it indexes and searches, and the bundle behind them
 (scans, raw and cleaned text, reports, checksums). Nothing is kept under `~/Sites/_Archive`.
+
+The master copy of every corpus is in the `new-thought-research` repo, under
+`people/<person>/sources`; Shelf's copy is derived from it, and if the two differ the repo wins.
+`build_author_corpus.py` writes the raw downloads (`txt/`), the cleaned text (`clean/`) and a
+`manifest.json` there first (folders `ralph-waldo-emerson`, `henry-david-thoreau`,
+`thomas-troward`, `phineas-parkhurst-quimby`), then imports the bundle into Shelf. It reuses
+`txt/` instead of downloading again. `--no-master` skips the repo write; `NEW_THOUGHT_RESEARCH`
+overrides the repo path.
 `shelfctl corpus list` shows them, `shelfctl corpus verify <name>` re-checks every file, and the
 Shelf MCP tool `list_corpora` gives an assistant the works and provenance (read-only).
 
 Hopkins and Eddy were cleaned by hand-checked scripts in `new-thought-research`, so they are not
-re-cleaned. `pack_corpus.py` copies their `sources/` trees byte for byte (plus Hopkins' page images
+re-cleaned. **That repo is the master for both; the Shelf bundles are derived copies.** Edit them
+only in the repo (`people/<name>/sources`), then rerun `pack_corpus.py` to refresh Shelf. If the
+two ever differ, the repo wins. `pack_corpus.py` copies their `sources/` trees byte for byte (plus Hopkins' page images
 and archive manifest, and both research notes as `provenance/`), checks each copy against its
 original, and imports. Only works the author wrote get a reading page: Hopkins' 1894 *Spiritual Law*
 (by "Eleve"), Eddy's *Fruitage* testimonials, the 1898 *Pulpit and Press* cross-check copy and *Christ

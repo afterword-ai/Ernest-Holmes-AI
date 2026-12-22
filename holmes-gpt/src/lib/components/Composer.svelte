@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { PORTRAYAL_NOTICE } from "$lib/portrayal";
+  import { teacherName } from "$lib/portrayal";
   import { onMount } from "svelte";
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import Square from "@lucide/svelte/icons/square";
@@ -23,7 +23,7 @@
 
   let {
     busy = false,
-    placeholder = "Ask Ernest Holmes anything…",
+    placeholder,
     autofocus = false,
     onsend,
     onstop,
@@ -118,7 +118,7 @@
     oncompositionend={() => (composing = false)}
     rows="1"
     maxlength={MAX_MESSAGE_LENGTH}
-    {placeholder}
+    placeholder={placeholder ?? `Ask ${teacherName()} anything…`}
     enterkeyhint="send"
     autocomplete="off"
     class="block max-h-[200px] w-full resize-none bg-transparent px-2 pt-1.5 pb-2 text-base leading-relaxed text-ink outline-none placeholder:text-ink-3"
@@ -155,5 +155,4 @@
       {/if}
     </div>
   </div>
-  <p class="px-2 pt-2 text-xs text-ink-3">{PORTRAYAL_NOTICE}</p>
 </form>

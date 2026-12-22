@@ -26,8 +26,11 @@ speaking or about what the teacher actually wrote.
 ## 3. Portrayal and disclosure
 
 - The app may portray the teacher in first person, in their voice and style.
-- A visible label is on every conversation: "An AI portrayal of [name], drawn from their public-domain writings."
-- The label travels with anything shared or exported, including screenshots, cards and clips.
+- A visible label is on every conversation. It reads "AI Practitioner": the role, said once, not a disclaimer
+  repeated above every answer. Visitors are not assumed to think a teacher dead a century is typing.
+- The label travels with anything shared or exported, including screenshots, cards and clips, where it reads
+  "AI Practitioner · [name]" because the surrounding context does not travel with it.
+- Asked directly whether it is the teacher, a person or an AI, the voice answers plainly and carries on.
 - Synthetic voice, image or video may be used when clearly labeled as an AI portrayal, including in anything shared
   or exported.
 - Nothing is presented as an authentic historical recording, photo or film.

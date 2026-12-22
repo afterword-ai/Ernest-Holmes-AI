@@ -2,11 +2,29 @@ import { describe, expect, it } from "vitest";
 import { cite, hasPassages, passageCount, quotable, search } from "./passages";
 
 describe("passage index", () => {
-  it("bundles an index for both packs", () => {
-    expect(hasPassages("holmes")).toBe(true);
-    expect(hasPassages("hopkins")).toBe(true);
+  it("bundles an index for every pack with a corpus", () => {
+    for (const id of ["holmes", "hopkins", "eddy"]) {
+      expect(hasPassages(id)).toBe(true);
+    }
     expect(passageCount("holmes")).toBeGreaterThan(3000);
     expect(passageCount("hopkins")).toBeGreaterThan(2000);
+    expect(passageCount("eddy")).toBeGreaterThan(6000);
+  });
+
+  it("keeps Eddy's flat medical claims out of the quotable index", () => {
+    // Dropping the "Fruitage" testimonials was not enough: her own chapters
+    // dismiss drugs outright. Those passages are excluded when the index is
+    // built, so the app can never show one as her words with a book and page.
+    // See passages_excluded.jsonl in new-thought-research.
+    const hits = search("eddy", "drugs medicine healing the sick", {
+      limit: 200,
+    });
+    expect(
+      hits.every(
+        (h) =>
+          !/drugs?\s+(do not|cannot|never)\s+(heal|cure)/i.test(h.passage.text),
+      ),
+    ).toBe(true);
   });
 
   it("finds Holmes on his own subject", () => {
@@ -19,6 +37,29 @@ describe("passage index", () => {
     const hits = search("hopkins", "faith and the word");
     expect(hits.length).toBeGreaterThan(0);
     expect(hits[0].passage.page).toBeGreaterThan(0);
+  });
+
+  it("finds Eddy on her own subject, on the printed page", () => {
+    const hits = search("eddy", "the scientific statement of being");
+    expect(hits.length).toBeGreaterThan(0);
+    const sh = hits.find(
+      (h) => h.passage.work === "Science and Health with Key to the Scriptures",
+    );
+    expect(sh?.passage.page).toBeGreaterThan(0);
+    expect(sh?.passage.section).toBeTruthy();
+  });
+
+  it("cites Eddy's reprint by work alone, never with a borrowed page", () => {
+    // Christian Healing is indexed from a modern reprint, whose pagination is
+    // not the original's, so those passages carry no page at all.
+    const hits = search("eddy", "christian healing sermon", {
+      limit: 200,
+    });
+    const reprint = hits.filter(
+      (h) => h.passage.work === "Christian Healing and Other Writings",
+    );
+    expect(reprint.length).toBeGreaterThan(0);
+    expect(reprint.every((h) => h.passage.page === null)).toBe(true);
   });
 
   it("returns nothing for an empty or stopword-only query", () => {

@@ -2,9 +2,12 @@
 
 Afterword lets people talk with historical teachers, drawn from the teachers' own public-domain writing. A
 **pack** is one teacher's eligible works plus the portrayal built on them. Packs live in
-`holmes-gpt/src/lib/server/packs/`. Ernest Holmes was the first pack and is the one in service today, at
-**ernestholmes.us**, with a support desk at **support.ernestholmes.us**. Emma Curtis Hopkins is recorded and in
-review.
+`holmes-gpt/src/lib/server/packs/`. Ernest Holmes was the first pack and is the default one. Emma Curtis Hopkins
+has a pack too, and the teacher picker has landed, so the app is no longer one teacher's.
+
+The canonical host in the code is **afterword.netdevs.net**, which is what the About page's `og:url`, canonical
+link and schema.org blocks point at. The Holmes-era host `ernestholmes.us` still carries the support desk at
+`support.ernestholmes.us`. Which host is the public one is Ryan's call and is not recorded here.
 
 This file is the source of truth for the identity. It is written from what the product ships. That means
 `holmes-gpt/src/app.css`, the components under `holmes-gpt/src/lib/`, `holmes-gpt/src/lib/portrayal.ts` and
@@ -228,13 +231,22 @@ A teacher is identified by name, dates and a one-line factual summary, set in ty
 
 ### The portrayal label is a brand element
 
-It ships as `holmes-gpt/src/lib/portrayal.ts` in three forms. They are not interchangeable.
+It ships as `holmes-gpt/src/lib/portrayal.ts`. The functions take the teacher from the pack, so the label follows
+whoever is answering.
 
-| Form | Text | Where | Styled as |
+| Form | Text today | Where | Styled as |
 |---|---|---|---|
-| **Eyebrow** | `AI portrayal of <teacher>` | above every answer | `.eyebrow`, `0.75rem`, `0.12em`, uppercase, `--ink-3` |
-| **Notice** | `An AI portrayal of <teacher>, based on his published teaching. Not <teacher>, and not medical advice.` | under the composer | `text-xs text-ink-3` |
-| **Travelling label** | the notice, in parentheses, appended | anything copied, shared or emailed | plain text |
+| **Eyebrow** | `AI Practitioner` | above every answer | `.eyebrow`, `0.75rem`, `0.12em`, uppercase, `--ink-3` |
+| **Travelling label** | `(AI Practitioner · <teacher>)`, appended | anything copied, shared or emailed | plain text |
+
+**The label and the policy do not agree right now.** Policy §3 asks for "An AI portrayal of [name], drawn from
+their public-domain writings" on every conversation. What ships says "AI Practitioner", which names a role rather
+than saying that a portrayal is what the reader is looking at. The fuller notice under the composer was removed. A
+reader who never copies an answer never sees the teacher's name tied to the word portrayal.
+
+This is recorded rather than fixed. The wording is a judgement call about tone on a quiet page, and it is Ryan's.
+The brand position is that some visible form of the policy sentence belongs on the conversation, and the eyebrow
+is the place with the least cost.
 
 Rules the compiler cannot enforce.
 
@@ -303,35 +315,27 @@ of the product's own copy, its buttons, its emails or its marketing.
 
 ## What is inconsistent today
 
-Found while reading what ships. Recorded rather than fixed. Each is a decision for Ryan.
+Found while reading what ships at `5a65097`. Recorded rather than fixed. Each is a decision for Ryan.
 
-1. **The product still calls itself HolmesAI in the UI.** The policy, the pack loader and the portrayal module are
-   Afterword's. The interface is not. `Header.svelte` has the wordmark, the `aria-label` and the tagline "AI
-   portrayal of Ernest Holmes". `+layout.svelte` has the footer copyright. `+page.svelte` has the `<title>` and the
-   disclaimer. `SharePanel.svelte` has three strings in shared text and the email subject. `Message.svelte` has an
-   `aria-label`. `TreatmentPanel.svelte`, `admin/+page.svelte` and `privacy/+page.svelte` all name it too, and the
-   privacy page carries it in the title, description, keywords, three schema.org blocks, `og:site_name`, the author
-   and the social links. This is the largest gap between the brand and the product. Renaming it is its own change
-   and is not part of this folder.
-2. **`portrayal.ts` hard-codes Ernest Holmes**, and says so in its own comment. `TEACHER_NAME` is a constant and
-   the notice says "his". When the teacher picker lands, the label has to take the teacher from the pack, and the
-   pronoun has to come from the pack too. Emma Curtis Hopkins is in review, and "his published teaching" will be
-   wrong for her.
-3. **The brand host is a teacher's name.** `ernestholmes.us` is Holmes' domain, and Afterword has no domain of its
-   own recorded here. That is fine while Holmes is the one pack in service. It becomes a question the moment a
-   second one ships.
-4. **The legacy lockup is still in the repo and still in the OG image.** `Holmes-AI-logo-horizontal.png`,
-   `Holmes-AI-logo.png` and `og-default.png` carry the pre-redesign serif wordmark and a twelve-ray sun. Nothing in
-   `src/` references them. `og-default.png` is the shape of file that social cards expect, so the old brand is one
-   careless `og:image` away from shipping.
-5. **The About page points its `og:image` at a host that is not the brand host.** It points at
-   `holmes-ai.netdevs.net`, and at `holmes-ai-about.jpg`, which is not in `static/`.
-6. **`static/images/logo.ico` duplicates `static/favicon.ico`** at the same 48 px. It is the five-ray drawing,
-   which is the correct one for an `.ico` under the size law, so this is a duplicate rather than a wrong file.
-   Nothing references it. Delete it as housekeeping or leave it. Either is harmless.
+1. **The portrayal label no longer carries the policy sentence.** See *The portrayal label is a brand element*
+   above. The eyebrow says "AI Practitioner", and the notice under the composer is gone.
+2. **The About page points at an image that is not in the repository.** `og:image` and `twitter:image` both point
+   at `afterword.netdevs.net/images/holmes-ai-about.jpg`, and `static/images/` has no such file. Social cards for
+   the About page have nothing to show.
+3. **The legacy HolmesAI artwork is still in `static/images/`.** `Holmes-AI-logo-horizontal.png`,
+   `Holmes-AI-logo.png`, `Holmes-AI-logo-192.png` and `og-default.png` carry the pre-redesign serif wordmark and a
+   twelve-ray sun. Nothing in `src/` references them. `og-default.png` is the shape of file that social cards
+   expect, so the old brand is one careless `og:image` away from shipping under the new name.
+4. **Two hosts are in play.** The code is canonical on `afterword.netdevs.net`. The support desk and its env keys
+   are on `ernestholmes.us`. A teacher's domain fronting a platform of teachers is a question once a second pack
+   is in service.
+5. **`static/images/logo.ico` duplicates `static/favicon.ico`** at the same 48 px. It is the five-ray drawing,
+   which is correct for an `.ico` under the size law, so this is a duplicate rather than a wrong file. Nothing
+   references it. Delete it as housekeeping or leave it.
+6. **`packs/holmes/sources.json` still names a HolmesAI path** in `corpusRoot`. That is a path on disk rather than
+   a brand name, and renaming it moves a corpus.
 
-Items 4, 5 and 6 are not visible in the light or dark theme today. They are latent. Item 1 is visible on every
-page.
+Items 2 to 6 are latent. Item 1 is on every answer.
 
 ## Where this lives, and why
 

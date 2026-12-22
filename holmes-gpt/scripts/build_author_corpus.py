@@ -48,6 +48,7 @@ GUTENBERG_JUNK = ["project gutenberg", "gutenberg.org", "gutenberg-tm", "transcr
 
 AUTHORS = {
     "emerson": {
+        "person": "ralph-waldo-emerson",
         "name": "Ralph Waldo Emerson",
         "lifespan": "1803-1882",
         "works": [
@@ -152,6 +153,7 @@ AUTHORS = {
         ],
     },
     "troward": {
+        "person": "thomas-troward",
         "name": "Thomas Troward",
         "lifespan": "1847-1916",
         # Troward's own forewords (signed T.T.) are kept; forewords and notes by
@@ -228,6 +230,7 @@ AUTHORS = {
         ],
     },
     "quimby": {
+        "person": "phineas-parkhurst-quimby",
         "name": "Phineas Parkhurst Quimby",
         "lifespan": "1802-1866",
         # Quimby published no books. His writings survive in The Quimby Manuscripts
@@ -279,6 +282,7 @@ AUTHORS = {
         ],
     },
     "thoreau": {
+        "person": "henry-david-thoreau",
         "name": "Henry David Thoreau",
         "lifespan": "1817-1862",
         "works": [
@@ -582,17 +586,43 @@ def page_url(w: dict) -> str:
     return f"https://www.gutenberg.org/ebooks/{w['gutenberg_id']}"
 
 
+RESEARCH = Path(os.environ.get("NEW_THOUGHT_RESEARCH", Path.home() / "Sites/new-thought-research"))
+
+
+def sources_dir(author: dict) -> Path:
+    """The master copy: new-thought-research/people/<person>/sources. Shelf is derived from it."""
+    return RESEARCH / "people" / author["person"] / "sources"
+
+
 def raw_source(key: str, w: dict) -> Path | None:
-    """The raw download, from the bundle already stored in Shelf when there is one."""
-    stored = SHELF_HOME / "corpora" / key / "raw" / w["file"]
-    return stored if stored.exists() else None
+    """The raw download, from the research repo, else the bundle already in Shelf."""
+    for stored in (sources_dir(AUTHORS[key]) / "txt" / w["file"],
+                   SHELF_HOME / "corpora" / key / "raw" / w["file"]):
+        if stored.exists():
+            return stored
+    return None
+
+
+def write_master(author: dict, bundle: Path, manifest: dict) -> None:
+    """Write raw (txt/), clean text (clean/) and manifest.json into the research repo."""
+    dest = sources_dir(author)
+    for sub, target in (("raw", "txt"), ("clean", "clean")):
+        (dest / target).mkdir(parents=True, exist_ok=True)
+        for f in sorted((bundle / sub).iterdir()):
+            shutil.copyfile(f, dest / target / f.name)
+    m = {k: v for k, v in manifest.items() if k != "files"}
+    m["works"] = [{**w, "raw": w["raw"].replace("raw/", "txt/", 1)} for w in m["works"]]
+    for w in m["works"]:
+        w.pop("page", None)
+    m["files"] = {f"{t}/{f.name}": sha(f) for t in ("txt", "clean") for f in sorted((dest / t).iterdir())}
+    (dest / "manifest.json").write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     out_arg = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), None)
     if len(args) != 1 or args[0] not in AUTHORS:
-        print(f"usage: build_author_corpus.py {{{'|'.join(AUTHORS)}}} [--out=DIR] [--no-import]",
+        print(f"usage: build_author_corpus.py {{{'|'.join(AUTHORS)}}} [--out=DIR] [--no-import] [--no-master]",
               file=sys.stderr)
         return 2
     key = args[0]
@@ -680,6 +710,9 @@ def main() -> int:
         "files": files,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n{len(works)} works, {total:,} words -> bundle {bundle}")
+    if "--no-master" not in sys.argv:
+        write_master(author, bundle, json.loads((bundle / "corpus.json").read_text(encoding="utf-8")))
+        print(f"master copy -> {sources_dir(author)}")
 
     if "--no-import" in sys.argv:
         return 0

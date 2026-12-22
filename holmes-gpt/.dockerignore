@@ -104,3 +104,5 @@ __tests__/
 *.test.ts
 *.spec.js
 *.spec.ts 
+# Teacher packs: mounted at run time, never baked into the image.
+packs

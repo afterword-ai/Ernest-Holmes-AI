@@ -50,6 +50,13 @@ COPY --from=builder /app/node_modules ./node_modules
 # downloads/training_data at runtime. It now lives in src/lib/server/packs/holmes/knowledge
 # and is bundled into the build, so no copy is needed.
 
+# The teacher passage indexes are NOT in the repository and so are not in this
+# image: they are built in the private research repo and mounted at /app/packs
+# at run time (docker-compose.yml). The app runs without them, serving teachers
+# that cannot quote themselves, and says so in the log at boot. See docs/PACKS.md.
+ENV PACKS_DIR=/app/packs
+RUN mkdir -p /app/packs
+
 # Bridge the Docker secret at /run/secrets/anthropic_api_key into
 # ANTHROPIC_API_KEY, since the app only reads it from the environment.
 COPY docker-entrypoint.sh ./docker-entrypoint.sh

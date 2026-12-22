@@ -8,6 +8,24 @@ import {
   isAdminRequest,
 } from "$lib/server/security";
 
+import { allPacks } from "$lib/server/packs";
+import { hasPassages, packsDir } from "$lib/server/packs/passages";
+
+// Packs are not in this repository. Say so once at boot, rather than letting a
+// teacher answer with nothing of their own to quote and no one noticing.
+{
+  const missing = allPacks()
+    .filter((pack) => pack.status === "available" && !hasPassages(pack.id))
+    .map((pack) => pack.id);
+  if (missing.length > 0) {
+    console.warn(
+      `[packs] no index for ${missing.join(", ")} in ${packsDir()}. ` +
+        `Those teachers will answer without quoting themselves. ` +
+        `Run scripts/sync-packs.sh, or set PACKS_DIR.`,
+    );
+  }
+}
+
 const SESSION_COOKIE = "holmes_sid";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 365;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

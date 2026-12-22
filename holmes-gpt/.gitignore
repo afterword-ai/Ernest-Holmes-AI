@@ -46,3 +46,8 @@ data/
 
 # Host-created secret for compose; never in git.
 secrets/
+
+# Teacher packs: built from the private research repo, never committed here.
+# scripts/sync-packs.sh fills this from a local checkout; production gets it at
+# deploy. See docs/PACKS.md.
+/packs/*/passages.jsonl

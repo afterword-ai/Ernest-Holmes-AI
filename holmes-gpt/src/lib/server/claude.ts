@@ -11,7 +11,13 @@ import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
 import { promptBlock } from "./packs/passages";
 import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
 
-export const DEFAULT_MODEL = "claude-haiku-4-5";
+export const DEFAULT_MODEL = "claude-haiku-5-5";
+
+/**
+ * Thinking is on by default from Haiku 5.5 and is billed against max_tokens, so
+ * a cap sized for the visible answer needs room on top or replies are cut off.
+ */
+const THINKING_HEADROOM = 1024;
 
 let client: Anthropic | undefined;
 let cachedKey: string | undefined;
@@ -46,6 +52,12 @@ function getClient(): Anthropic {
 
 export function model(): string {
   return process.env.ANTHROPIC_MODEL?.trim() || DEFAULT_MODEL;
+}
+
+/** Haiku 4.5 rejects `effort` and does not think unless asked. Kept so that
+ *  ANTHROPIC_MODEL=claude-haiku-4-5 still works as a rollback. */
+function isHaiku45(id: string): boolean {
+  return id.startsWith("claude-haiku-4-5");
 }
 
 function flag(name: string, fallback: boolean): boolean {
@@ -141,7 +153,7 @@ export function removeDashes(text: string): string {
 export interface Usage {
   inputTokens: number;
   outputTokens: number;
-  /** USD, using Claude Haiku 4.5 list pricing ($1 / $5 per million tokens). */
+  /** USD, at the list price of the model in use. */
   cost: number;
 }
 
@@ -161,14 +173,44 @@ interface ChatRequest {
   packId?: string;
 }
 
-function toUsage(u?: { input_tokens?: number; output_tokens?: number }): Usage {
-  const inputTokens = u?.input_tokens ?? 0;
+interface RawUsage {
+  input_tokens?: number;
+  output_tokens?: number;
+  cache_creation_input_tokens?: number | null;
+  cache_read_input_tokens?: number | null;
+}
+
+/**
+ * The API reports cached prompt tokens separately from `input_tokens`. They
+ * count towards the total here, and are priced at the 5-minute cache rates
+ * (1.25x to write, 0.1x to read).
+ *
+ * Haiku 5.5 is $0.10 / $0.50 per million tokens for prompts up to 100K tokens,
+ * far above anything this app sends. Haiku 4.5 is $1 / $5.
+ */
+export function toUsage(u?: RawUsage, modelId = model()): Usage {
+  const fresh = u?.input_tokens ?? 0;
+  const written = u?.cache_creation_input_tokens ?? 0;
+  const read = u?.cache_read_input_tokens ?? 0;
   const outputTokens = u?.output_tokens ?? 0;
+  const [inputRate, outputRate] = isHaiku45(modelId)
+    ? [1e-6, 5e-6]
+    : [0.1e-6, 0.5e-6];
   return {
-    inputTokens,
+    inputTokens: fresh + written + read,
     outputTokens,
-    cost: inputTokens * 1e-6 + outputTokens * 5e-6,
+    cost:
+      (fresh + written * 1.25 + read * 0.1) * inputRate +
+      outputTokens * outputRate,
   };
+}
+
+/** The model's safety classifiers declined the request (an HTTP 200, not an error). */
+export class ModelRefusal extends Error {
+  constructor() {
+    super("The model declined to answer.");
+    this.name = "ModelRefusal";
+  }
 }
 
 /**
@@ -182,11 +224,16 @@ async function open(
   maxTokens: number,
   signal?: AbortSignal,
 ): Promise<ReplyStream> {
+  const modelId = model();
   const stream = getClient().messages.stream(
     {
-      model: model(),
-      max_tokens: maxTokens,
-      temperature: 0.7,
+      model: modelId,
+      ...(isHaiku45(modelId)
+        ? { max_tokens: maxTokens }
+        : {
+            max_tokens: maxTokens + THINKING_HEADROOM,
+            output_config: { effort: "low" as const },
+          }),
       system,
       messages,
     },
@@ -206,11 +253,16 @@ async function open(
   const done = stream.finalMessage().then(
     (message) => {
       finished = true;
+      if (message.stop_reason === "refusal") {
+        failure = new ModelRefusal();
+        wake?.();
+        throw failure;
+      }
       wake?.();
       const text = removeDashes(
         message.content.map((b) => (b.type === "text" ? b.text : "")).join(""),
       );
-      return { text, usage: toUsage(message.usage) };
+      return { text, usage: toUsage(message.usage, modelId) };
     },
     (error) => {
       finished = true;
@@ -351,6 +403,15 @@ function isAccountLimit(error: unknown): boolean {
 
 /** Maps SDK errors to a safe status/message — upstream codes are never leaked. */
 export function describeError(error: unknown): PublicError {
+  if (error instanceof ModelRefusal) {
+    return {
+      status: 400,
+      message:
+        "That question could not be answered here. Please rephrase it and try again.",
+      fallback: false,
+    };
+  }
+
   const status =
     error instanceof Anthropic.APIError ? (error.status ?? 0) : undefined;
 

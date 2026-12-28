@@ -12,7 +12,7 @@ Built for CSL members, Science of Mind students, and anyone who has picked up *T
 
 ## How it works
 
-Holmes AI is not a fine-tuned model. It is Claude Haiku 4.5 steered by two things:
+Holmes AI is not a fine-tuned model. It is Claude Haiku 5.5 steered by two things:
 
 1. **Persona prompts** that fix the voice, the vocabulary (Principle, Infinite Mind, Spiritual Law) and the shape of an answer. `HOLMES_PROMPT` for his own cadence, `MODERN_PROMPT` for contemporary language, chosen per request.
 2. **A quote set** in `downloads/training_data/`, which the app reads at startup so answers can carry a quotation rather than paraphrasing from memory.
@@ -41,7 +41,7 @@ Holmes AI is not a fine-tuned model. It is Claude Haiku 4.5 steered by two thing
 | Framework | SvelteKit 2 on Svelte 5 (runes) |
 | Language | TypeScript |
 | Styling | Tailwind CSS 4 |
-| Model | Claude Haiku 4.5 via `@anthropic-ai/sdk` |
+| Model | Claude Haiku 5.5 via `@anthropic-ai/sdk` |
 | Storage | SQLite via `better-sqlite3` |
 | Build | Vite 8, `@sveltejs/adapter-node` |
 | Tests | Vitest + Testing Library |

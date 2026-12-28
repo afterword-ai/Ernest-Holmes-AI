@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 // No $env module to mock in SvelteKit 3; the key comes from process.env.
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 
-const { sanitizeHistory, describeError } = await import("./claude");
+const { sanitizeHistory, describeError, toUsage, ModelRefusal } =
+  await import("./claude");
 const { default: Anthropic } = await import("@anthropic-ai/sdk");
 
 describe("sanitizeHistory", () => {
@@ -112,11 +113,41 @@ describe("describeError", () => {
     expect(out.fallback).toBe(true);
   });
 
+  it("asks for a rephrase when the model declines", () => {
+    const out = describeError(new ModelRefusal());
+    expect(out.status).toBe(400);
+    expect(out.message).toMatch(/rephrase/);
+  });
+
   it("still asks for a rephrase on other bad requests", () => {
     const out = describeError(
       apiError(400, "messages: text content blocks must be non-empty"),
     );
     expect(out.status).toBe(400);
     expect(out.message).toMatch(/rephrase/);
+  });
+});
+
+describe("toUsage", () => {
+  const usage = {
+    input_tokens: 1_000_000,
+    output_tokens: 1_000_000,
+    cache_creation_input_tokens: 1_000_000,
+    cache_read_input_tokens: 1_000_000,
+  };
+
+  it("counts cached prompt tokens and prices them at the cache rates", () => {
+    const out = toUsage(usage, "claude-haiku-5-5");
+    expect(out.inputTokens).toBe(3_000_000);
+    expect(out.outputTokens).toBe(1_000_000);
+    expect(out.cost).toBeCloseTo(0.1 + 0.125 + 0.01 + 0.5);
+  });
+
+  it("prices a rollback to Haiku 4.5 at its own rates", () => {
+    const out = toUsage(
+      { input_tokens: 1_000_000, output_tokens: 1_000_000 },
+      "claude-haiku-4-5",
+    );
+    expect(out.cost).toBeCloseTo(6);
   });
 });

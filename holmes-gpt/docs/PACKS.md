@@ -116,6 +116,8 @@ site traces to an exact build of an exact text.
 
 ## Staging
 
+Setup and use: [STAGING.md](STAGING.md).
+
 Staging runs at `staging.ernestholmes.us` on kamatera1 and **reads live's packs
 directory**. That makes the staging deploy read-only on packs: it verifies the
 indexes are present and refuses to deploy if they are not, but it never

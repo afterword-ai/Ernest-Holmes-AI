@@ -17,6 +17,12 @@ services:
     environment:
       - DB_DIR=/app/data
       - PACKS_DIR=/app/packs
+      # nginx sets this to the real visitor; without it every visitor shares
+      # one rate limit.
+      - ADDRESS_HEADER=x-real-ip
+      # Enough for a day of testing, and about ten cents at Haiku 5.5 prices.
+      - SITE_REQUESTS_PER_DAY=150
+      - SITE_TOKENS_PER_DAY=400000
     secrets:
       - anthropic_api_key
     volumes:
@@ -32,6 +38,16 @@ services:
     # Measured at about 180 MB with all three indexes loaded. The host has 2 GB
     # and runs other sites, so a runaway staging must stop itself, not them.
     mem_limit: 320m
+    cpus: 1
+    pids_limit: 200
+    # The app writes only to its database volume.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     logging:
       driver: json-file

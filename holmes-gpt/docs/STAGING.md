@@ -96,6 +96,17 @@ reload nothing.
 
 **8. First deploy**, with the command above.
 
+## Guardrails
+
+- **Spending:** its own API key with a spend limit in the Anthropic Console (the
+  hard stop), plus 150 questions and 400,000 tokens a day for all visitors.
+- **Access:** a password on every page, slowed to 5 requests a second per address.
+- **Spillover:** its own network, database, packs and key. The container is
+  read-only apart from its database, has no Linux capabilities, and is capped at
+  320 MB, one CPU and 200 processes.
+
+The daily counts are in memory and restart from zero when the container does.
+
 ## Memory
 
 With all three indexes loaded the app uses about 180 MB (measured on a Mac,

@@ -1,0 +1,148 @@
+{
+  "teacher": "Ralph Waldo Emerson",
+  "corpusRoot": "new-thought-research/people/ralph-waldo-emerson/sources/clean",
+  "note": "Project Gutenberg transcriptions through the PGLAF mirror, cleaned by build_author_corpus.py: editorial introductions, other writers' notes, indexes and Gutenberg boilerplate are cut, and each file is checked for their absence. sha256 and word counts are of the cleaned files. These transcriptions carry no printed page numbers, so a citation names the work and the essay and no page. Epigraph verse is left out of the passage index: run together as prose it would read as a sentence he wrote. Journals, letters, poems and sermons are not included.",
+  "works": [
+    {
+      "slug": "essays-first-series-1841",
+      "title": "Essays: First Series",
+      "author": "Ralph Waldo Emerson",
+      "year": 1841,
+      "words": 74182,
+      "sha256": "39afeb19c805c06f29472a8ccdd8e6e6a4fa764930e0f76659a309202c2d5d3a",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/2/9/4/2944/2944-0.txt",
+      "corpusFile": "essays-first-series-1841.txt"
+    },
+    {
+      "slug": "essays-second-series-1844",
+      "title": "Essays: Second Series",
+      "author": "Ralph Waldo Emerson",
+      "year": 1844,
+      "words": 58503,
+      "sha256": "dd6bbd9dee013a1b0ae2ef5a561527e9099523282a2277a7b5856af5baac317c",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/2/9/4/2945/2945.txt",
+      "corpusFile": "essays-second-series-1844.txt"
+    },
+    {
+      "slug": "nature-addresses-and-lectures-1849",
+      "title": "Nature, Addresses, and Lectures",
+      "author": "Ralph Waldo Emerson",
+      "year": 1849,
+      "words": 79485,
+      "sha256": "b055c37e9c36f1fde6b02d85e2136e39bb5108e075a07105a7a4c4000b00e92d",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/7/1/6/8/71683/71683-0.txt",
+      "corpusFile": "nature-addresses-and-lectures-1849.txt"
+    },
+    {
+      "slug": "representative-men-1850",
+      "title": "Representative Men",
+      "author": "Ralph Waldo Emerson",
+      "year": 1850,
+      "words": 57862,
+      "sha256": "36f2da795e5921c4edd8cfbdb3893d97721f8c1153ae8330cdc95cd8183ced7a",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/6/3/1/6312/6312.txt",
+      "corpusFile": "representative-men-1850.txt"
+    },
+    {
+      "slug": "english-traits-1856",
+      "title": "English Traits",
+      "author": "Ralph Waldo Emerson",
+      "year": 1856,
+      "words": 64617,
+      "sha256": "822a91bd6bfb0217169cae50ac18bae22863ac2e2fd446a9200893610d8428c6",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/3/9/8/6/39862/39862-0.txt",
+      "corpusFile": "english-traits-1856.txt"
+    },
+    {
+      "slug": "conduct-of-life-1860",
+      "title": "The Conduct of Life",
+      "author": "Ralph Waldo Emerson",
+      "year": 1860,
+      "words": 67340,
+      "sha256": "afd95dd1f1260404bd4df70451f2ad16b9d6d7ca300ebb0bd843d376a74b06cc",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/3/9/8/2/39827/39827-0.txt",
+      "corpusFile": "conduct-of-life-1860.txt"
+    },
+    {
+      "slug": "society-and-solitude-1870",
+      "title": "Society and Solitude",
+      "author": "Ralph Waldo Emerson",
+      "year": 1870,
+      "words": 65213,
+      "sha256": "799c1b8367297ff5295cf52f41aac8a492288b888ab0c4603f53e69e82709e20",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/6/9/2/5/69258/69258-0.txt",
+      "corpusFile": "society-and-solitude-1870.txt"
+    },
+    {
+      "slug": "letters-and-social-aims-1876",
+      "title": "Letters and Social Aims",
+      "author": "Ralph Waldo Emerson",
+      "year": 1876,
+      "words": 68634,
+      "sha256": "158382fd7a49914c9132d66e6cae9649eb87a37bf6d92387b6d881094dc4025c",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/7/1/3/9/71393/71393-0.txt",
+      "corpusFile": "letters-and-social-aims-1876.txt"
+    },
+    {
+      "slug": "lectures-and-biographical-sketches-1884",
+      "title": "Lectures and Biographical Sketches",
+      "author": "Ralph Waldo Emerson",
+      "year": 1884,
+      "words": 97384,
+      "sha256": "eff57b4fbf36c7cd8c96b024c0f78a54e420bd8c0fb2a20ae50b80db4dd6db07",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/7/5/9/4/75942/75942-0.txt",
+      "corpusFile": "lectures-and-biographical-sketches-1884.txt",
+      "caveats": [
+        "Collected after his death by his son Edward Waldo Emerson and his literary executor James Elliot Cabot. The lectures and essays are his; the selection and arrangement are theirs. Editorial notes and introductions are cut from the indexed text."
+      ]
+    },
+    {
+      "slug": "miscellanies-1884",
+      "title": "Miscellanies",
+      "author": "Ralph Waldo Emerson",
+      "year": 1884,
+      "words": 100396,
+      "sha256": "55ce89d48ef6dc61b893e9bb0aca0c2166ca79a59834b5749fff31f04ed0724e",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/7/1/8/1/71812/71812-0.txt",
+      "corpusFile": "miscellanies-1884.txt",
+      "caveats": [
+        "Collected after his death by his son Edward Waldo Emerson and his literary executor James Elliot Cabot. The lectures and essays are his; the selection and arrangement are theirs. Editorial notes and introductions are cut from the indexed text."
+      ]
+    },
+    {
+      "slug": "natural-history-of-intellect-1893",
+      "title": "Natural History of Intellect, and Other Papers",
+      "author": "Ralph Waldo Emerson",
+      "year": 1893,
+      "words": 60089,
+      "sha256": "535c9a6ef67ed7310c3aa07409cd5ffe5d396597a855a45a32c4bdbe097bc372",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/7/1/5/5/71558/71558-0.txt",
+      "corpusFile": "natural-history-of-intellect-1893.txt",
+      "caveats": [
+        "Collected after his death by his son Edward Waldo Emerson and his literary executor James Elliot Cabot. The lectures and essays are his; the selection and arrangement are theirs. Editorial notes and introductions are cut from the indexed text."
+      ]
+    }
+  ]
+}

@@ -30,6 +30,7 @@ $PACKS_DIR/
   holmes/passages.jsonl
   hopkins/passages.jsonl
   eddy/passages.jsonl
+  emerson/passages.jsonl
 ```
 
 `PACKS_DIR` defaults to `packs/` beside the app. Each line of a `.jsonl` is one
@@ -46,10 +47,10 @@ cite — which is the right thing to hand someone working on the interface.
 
 Two private repositories, with different jobs:
 
-| | |
-|---|---|
+|                                     |                                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `afterword-ai/new-thought-research` | the corpora: cleaned texts, provenance, copyright basis, exclusions, and the builders that turn them into indexes |
-| `afterword-ai/afterword-packs` | the built indexes, published for the app and production to pull |
+| `afterword-ai/afterword-packs`      | the built indexes, published for the app and production to pull                                                   |
 
 The second is downstream of the first. Nothing is edited there; it is output.
 
@@ -68,16 +69,17 @@ Both modes print each index's line count and the first bytes of its sha256,
 which is the quickest way to notice that what is published and what you have
 built are no longer the same text.
 
-In `--build`, three packs arrive three different ways, because the pipelines
+In `--build`, the packs arrive several different ways, because the pipelines
 grew at different times:
 
-| Pack | How | Source |
-|---|---|---|
-| `eddy` | copied | the research repo already writes this app's record shape |
-| `hopkins` | converted | her index predates that shape; `build_passages.py` renames the fields |
-| `holmes` | built here | his index predates the research repo's own builder |
+| Pack      | How        | Source                                                                |
+| --------- | ---------- | --------------------------------------------------------------------- |
+| `eddy`    | copied     | the research repo already writes this app's record shape              |
+| `hopkins` | converted  | her index predates that shape; `build_passages.py` renames the fields |
+| `holmes`  | built here | his index predates the research repo's own builder                    |
+| `emerson` | built here | from the research repo's cleaned volumes and manifest                 |
 
-All three teachers' texts now live in the research repo, with their
+All four teachers' texts now live in the research repo, with their
 provenance and copyright basis beside them. Holmes was the exception until
 2026-12-28: his four works sat in an archive folder on an external drive, with
 no sourcing record and no second copy. One thing about him is still unlike the
@@ -90,6 +92,7 @@ To rebuild a single pack:
 ```bash
 PERSON=mary-baker-eddy python3 scripts/build_book_index.py   # in the research repo
 python3 scripts/build_passages.py holmes                     # HOLMES_CORPUS defaults to the research repo
+python3 scripts/build_passages.py emerson                    # EMERSON_CORPUS likewise
 ```
 
 ## Production
@@ -127,3 +130,21 @@ The staging deploy checks that every index is present and refuses to run if one
 is not. It never fetches or installs them; that is a manual copy, in
 [STAGING.md](STAGING.md). The two directories can therefore drift, so compare
 the sha256 of each index before treating a staging check as proof for live.
+
+## Emerson, and why his citations carry no page
+
+His volumes come from Project Gutenberg, which keeps the chapter structure but
+not the printed page numbers of any particular edition. So a passage records
+the work and the essay — "Self-Reliance", in _Essays: First Series_ — and
+leaves `page` null. A citation that is absent is honest; one invented to fill
+the field would not be.
+
+Two other things about his index are deliberate:
+
+- **Epigraph verse is left out.** Emerson sets a poem under most essay titles.
+  Run together into a paragraph it reads as prose, and the model would quote it
+  as a sentence he wrote. The builder detects those blocks and skips them, which
+  is most of the 21,000 words that the index does not carry.
+- **Only his own prose is indexed.** The three posthumous volumes were collected
+  by his son and his literary executor; their notes and introductions are cut
+  upstream, and `sources.json` records the caveat on each of those works.

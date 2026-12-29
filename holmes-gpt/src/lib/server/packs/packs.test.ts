@@ -20,16 +20,16 @@ describe("teacher packs", () => {
   });
 
   it("serves every pack that has a persona", () => {
-    for (const id of ["holmes", "hopkins", "eddy"]) {
+    for (const id of ["holmes", "hopkins", "eddy", "emerson"]) {
       const pack = getPack(id);
       expect(pack).toBeDefined();
       expect(isServable(pack!)).toBe(true);
     }
-    expect(servablePacks().map((p) => p.id).sort()).toEqual([
-      "eddy",
-      "holmes",
-      "hopkins",
-    ]);
+    expect(
+      servablePacks()
+        .map((p) => p.id)
+        .sort(),
+    ).toEqual(["eddy", "emerson", "holmes", "hopkins"]);
   });
 
   it("never serves a pack that is in review or has no persona", () => {
@@ -114,3 +114,51 @@ describe.each(allPacks().map((p) => [p.id, p] as const))(
     );
   },
 );
+
+// Emerson died six years before the first New Thought church. He is the writer
+// the other three read, not one of them, and teacher policy §4 forbids putting
+// a later movement in a teacher's mouth. These guard that distance.
+describe("Emerson is not made a New Thought teacher", () => {
+  const emerson = getPack("emerson")!;
+
+  it("offers no treatment, which is a form from the century after his", () => {
+    expect(emerson.persona?.treatment).toBeUndefined();
+  });
+
+  it("keeps the later movements' vocabulary out of every prompt", () => {
+    const later = [
+      "science of mind",
+      "new thought",
+      "divine mind",
+      "demonstration",
+      "spiritual mind treatment",
+    ];
+    for (const key of [
+      "full",
+      "compact",
+      "modernFull",
+      "modernCompact",
+    ] as const) {
+      const prompt = emerson.persona![key].toLowerCase();
+      for (const term of later) {
+        // Naming a term in order to forbid it is the one allowed use.
+        const asInstruction = /do not|never|no treatment|did not use/.test(
+          prompt.slice(
+            Math.max(0, prompt.indexOf(term) - 120),
+            prompt.indexOf(term) + 40,
+          ),
+        );
+        if (prompt.includes(term)) expect(asInstruction).toBe(true);
+      }
+    }
+  });
+
+  it("records every work as his own and in the public domain", () => {
+    expect(emerson.sources.works.length).toBe(11);
+    for (const w of emerson.sources.works) {
+      expect(w.authorship).toBe("teacher");
+      expect(w.pdBasis).toBe("published-before-1931");
+      expect(w.year).toBeLessThan(1931);
+    }
+  });
+});

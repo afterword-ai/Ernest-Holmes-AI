@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 // the container (or read from the mounted secret above), so it has to come
 // from process.env, which is what the dynamic module wrapped anyway.
 import type { ResponseStyle } from "$lib/types/chat";
-import { relevantQuotes } from "./knowledge";
+import { hasAuthoredLibrary, relevantQuotes } from "./knowledge";
 import { defaultPack, getPack, isServable } from "./packs";
 import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
 import {
@@ -14,7 +14,7 @@ import {
   retrieve,
   type QuoteRefs,
 } from "./packs/quotes";
-import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
+import { SECURITY_BOUNDARY, STYLE_RULES } from "./prompts";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
 
@@ -271,13 +271,12 @@ export async function streamChat(
 
   // The paraphrase bank is written in Ernest Holmes' idiom and is his alone.
   // Handing it to another teacher's portrayal would put his turns of phrase in
-  // her mouth, so only his pack sees it.
-  const quotes =
-    pack.id !== "holmes"
-      ? []
-      : relevantQuotes(question, int("ANTHROPIC_MAX_QUOTES", 1, 2)).map((q) =>
-          q.length > 220 ? `${q.slice(0, 219)}…` : q,
-        );
+  // their mouth, so only the pack that owns it sees it.
+  const quotes = hasAuthoredLibrary(pack.id)
+    ? relevantQuotes(question, int("ANTHROPIC_MAX_QUOTES", 1, 2)).map((q) =>
+        q.length > 220 ? `${q.slice(0, 219)}…` : q,
+      )
+    : [];
 
   // These lines are authored paraphrase in Holmes' idiom, not verbatim
   // quotation (see src/lib/server/knowledge.ts). Labelling them "QUOTES" in the
@@ -344,12 +343,29 @@ export async function withQuotes(
   return { first: head.done ? "" : head.value, rest: expanded, done };
 }
 
+/**
+ * Compose a treatment in the chosen teacher's own form.
+ *
+ * This used to read `defaultPack()` twice and ignore the picker, so every
+ * teacher's treatment came out in Ernest Holmes' Science of Mind form under
+ * her own name — including Mary Baker Eddy, whose tradition rejects that form.
+ * The caller must pass a pack whose portrayal includes a treatment; the old
+ * `?? TREATMENT_PROMPT` fallback is gone, because falling back is precisely
+ * what went wrong.
+ */
 export async function streamTreatment(
   intention: string,
+  packId?: string,
   signal?: AbortSignal,
 ): Promise<ReplyStream> {
+  const pack = resolvePack(packId);
+  const treatment = pack.persona.treatment;
+  if (!treatment) {
+    throw new Error(`${pack.name} offers no treatment form.`);
+  }
+
   const system = buildSystem(
-    `${defaultPack().persona.treatment ?? TREATMENT_PROMPT}\n\n${portrayalRules(defaultPack().name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
+    `${treatment}\n\n${portrayalRules(pack.name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
     detectCrisis(intention) ? CRISIS_NOTE : "",
   );
   return open(

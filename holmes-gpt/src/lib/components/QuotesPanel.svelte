@@ -7,6 +7,7 @@
   import RotateCw from "@lucide/svelte/icons/rotate-cw";
   import { chat } from "$lib/state/chat.svelte";
   import { ui } from "$lib/state/ui.svelte";
+  import { teachers } from "$lib/state/teachers.svelte";
   import type { Quote } from "$lib/types/chat";
 
   let quotes = $state<Quote[]>([]);
@@ -21,7 +22,10 @@
     loading = true;
     error = "";
     try {
-      const res = await fetch("/api/quotes?random=true&limit=12");
+      const teacher = teachers.selected ?? "";
+      const res = await fetch(
+        `/api/quotes?random=true&limit=12&teacher=${encodeURIComponent(teacher)}`,
+      );
       if (!res.ok) throw new Error();
       quotes = (await res.json()).quotes;
       index = 0;

@@ -36,6 +36,23 @@ const quotes: Quote[] = (quotesData.quotes as string[]).map((quote) => ({
   source: SOURCE,
 }));
 
+/**
+ * Whose library this is.
+ *
+ * Every line in `quotes.json`, and every ready-made treatment in
+ * `$lib/data/treatments`, was composed in Ernest Holmes' Science of Mind
+ * idiom. None of it is Emma Curtis Hopkins or Mary Baker Eddy, and showing it
+ * under their name would put his turns of phrase in their mouths. `streamChat`
+ * has withheld the paraphrase bank from other teachers since packs landed;
+ * this constant lets the panels do the same.
+ */
+export const LIBRARY_PACK_ID = "holmes";
+
+/** True only for the teacher who owns the authored library above. */
+export function hasAuthoredLibrary(packId: string | undefined): boolean {
+  return packId === LIBRARY_PACK_ID;
+}
+
 export function allQuotes(): Quote[] {
   return quotes;
 }

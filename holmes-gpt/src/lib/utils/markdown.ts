@@ -29,6 +29,9 @@ function inline(escaped: string): string {
 const BULLET = /^\s*[•\-*]\s+(.*)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,4}\s+(.*)$/;
+const QUOTE = /^\s*>\s?(.*)$/;
+/** The last line of a quote block when it is a citation: "(Work (1926), p. 3)". */
+const CITATION = /^\((.+)\)$/;
 
 type ListKind = "ul" | "ol";
 
@@ -51,8 +54,31 @@ export function renderMarkdown(source: string): string {
     }
   };
 
+  // Consecutive "> " lines become one blockquote. The server writes cited
+  // passages this way (see server/packs/quotes.ts), citation on the last line.
+  let quote: string[] = [];
+  const closeQuote = () => {
+    if (quote.length === 0) return;
+    const last = CITATION.exec(quote[quote.length - 1]);
+    const body = last ? quote.slice(0, -1) : quote;
+    const footer = last
+      ? `<footer><cite>${inline(escapeHtml(last[1]))}</cite></footer>`
+      : "";
+    out.push(
+      `<blockquote>${body.map((l) => `<p>${escapeHtml(l)}</p>`).join("")}${footer}</blockquote>`,
+    );
+    quote = [];
+  };
+
   for (const raw of source.replace(/\r\n?/g, "\n").split("\n")) {
     const line = raw.trimEnd();
+    const quoted = QUOTE.exec(line);
+    if (quoted) {
+      closeList();
+      if (quoted[1].trim()) quote.push(quoted[1].trim());
+      continue;
+    }
+    closeQuote();
     if (!line.trim()) {
       closeList();
       continue;
@@ -83,6 +109,7 @@ export function renderMarkdown(source: string): string {
     out.push(`<p>${inline(escapeHtml(line))}</p>`);
   }
 
+  closeQuote();
   closeList();
   return out.join("");
 }

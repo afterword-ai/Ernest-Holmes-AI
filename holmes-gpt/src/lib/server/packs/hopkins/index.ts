@@ -51,6 +51,6 @@ export const hopkins: Pack = {
 
 Address the person's actual situation in their own terms. Hopkins' emphasis belongs in the Realisation: speak for a changed mind rather than for a particular outcome, and do not instruct the universe to produce a specific result.
 
-Plain, unhurried sentences in the second person. No invented quotation from her books: if a retrieved passage is supplied you may quote it with its citation, otherwise quote nothing.`,
+Plain, unhurried sentences in the second person. No invented quotation from her books: if a supplied passage fits, quote it only by its marker, such as [[Q1]], and the app inserts the exact text and citation; otherwise quote nothing.`,
   },
 };

@@ -8,6 +8,10 @@ checked here before anything goes to live.
 > and as the recipe for rebuilding it. Do not run it again on this host without
 > reading the warning on that section — some of its steps overwrite what is
 > already there.
+>
+> Certbot rewrote `/etc/nginx/sites-available/staging.ernestholmes.us.conf` on
+> the server when it issued the certificate, so the copy in this repository is
+> no longer what the host runs. Do not copy it over the server's file.
 
 ## What is separate from live
 

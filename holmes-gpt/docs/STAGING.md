@@ -3,8 +3,9 @@
 `https://staging.ernestholmes.us`, on kamatera1, behind a password. Changes are
 checked here before anything goes to live.
 
-> **Status: drafted, not installed.** Nothing below has been run on the server.
-> Remove this note once the setup is done.
+> **Status: installed 2026-12-29.** The setup steps below are kept for a rebuild.
+> Certbot added the TLS lines to the nginx file on the server, so do not copy the
+> repository version over it.
 
 ## What is separate from live
 

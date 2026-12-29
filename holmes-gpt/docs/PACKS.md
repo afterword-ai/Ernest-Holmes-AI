@@ -75,19 +75,21 @@ grew at different times:
 |---|---|---|
 | `eddy` | copied | the research repo already writes this app's record shape |
 | `hopkins` | converted | her index predates that shape; `build_passages.py` renames the fields |
-| `holmes` | built here | his corpus never moved into the research repo |
+| `holmes` | built here | his index predates the research repo's own builder |
 
-**Holmes is the odd one out and it is worth fixing.** His cleaned texts still
-sit in an archive folder outside any git repository, named by
-`holmes/sources.json`. Every other teacher's texts, provenance and copyright
-basis live together in the research repo. His do not, so his corpus has no
-sourcing record of the kind Hopkins and Eddy have.
+All three teachers' texts now live in the research repo, with their
+provenance and copyright basis beside them. Holmes was the exception until
+2026-12-28: his four works sat in an archive folder on an external drive, with
+no sourcing record and no second copy. One thing about him is still unlike the
+others, and `people/ernest-holmes/research/sourcing.md` says so — the original
+build kept no raw downloads, so his cleaning cannot be re-run against its own
+input.
 
 To rebuild a single pack:
 
 ```bash
 PERSON=mary-baker-eddy python3 scripts/build_book_index.py   # in the research repo
-HOLMES_CORPUS=/path/to/layer1-public-domain python3 scripts/build_passages.py holmes
+python3 scripts/build_passages.py holmes                     # HOLMES_CORPUS defaults to the research repo
 ```
 
 ## Production

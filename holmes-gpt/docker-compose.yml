@@ -17,7 +17,15 @@ name: holmes-gpt
 services:
   holmes-gpt:
     image: ghcr.io/afterword-ai/afterword:latest
-    container_name: holmes-gpt
+    # The app is Afterword; "holmes-gpt" survives above only as the compose
+    # project and service key. Renaming either would make compose treat this as
+    # a new service, so the running container would be left behind holding port
+    # 5544 and the replacement would fail to bind. Those, the source directory,
+    # the runner label, the external volume and /srv/projects/holmes-gpt (which
+    # holds .env and secrets/, not in git) have to move together with the
+    # server; nothing outside compose refers to the container by name, so this
+    # rename stands alone. nginx proxies 127.0.0.1:5544.
+    container_name: afterword
     ports:
       # Loopback only. The comment this replaces said Cloudflare hit origin
       # port 5544 directly because no nginx vhost existed; ernestholmes.us.conf

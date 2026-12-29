@@ -1,0 +1,47 @@
+# Staging on kamatera1: staging.ernestholmes.us, behind a password.
+# Setup and use: docs/STAGING.md.
+#
+# Separate from live in everything it can write to: project name, container,
+# port, database volume, .env, API key and its own copy of the packs.
+name: afterword-staging
+
+services:
+  afterword-staging:
+    # Always an exact commit tag, never :latest, which belongs to live.
+    image: ${STAGING_IMAGE:?set STAGING_IMAGE to a staging-<sha> tag}
+    container_name: afterword-staging
+    ports:
+      # Loopback only; nginx holds the password.
+      - "127.0.0.1:5545:3000"
+    env_file: .env
+    environment:
+      - DB_DIR=/app/data
+      - PACKS_DIR=/app/packs
+    secrets:
+      - anthropic_api_key
+    volumes:
+      - afterword-staging-data:/app/data
+      # Long form on purpose: the short form would create a missing directory
+      # and start staging with no packs.
+      - type: bind
+        source: /srv/projects/afterword-staging/packs
+        target: /app/packs
+        read_only: true
+        bind:
+          create_host_path: false
+    # Measured at about 180 MB with all three indexes loaded. The host has 2 GB
+    # and runs other sites, so a runaway staging must stop itself, not them.
+    mem_limit: 320m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+secrets:
+  anthropic_api_key:
+    file: ./secrets/anthropic_api_key
+
+volumes:
+  afterword-staging-data:

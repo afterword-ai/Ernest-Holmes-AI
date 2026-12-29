@@ -213,15 +213,15 @@
     "status": "brand element, named 2026-12-21. Promoted from decorative.",
     "mount": ".backdrop - position fixed, z-index -1, pointer-events none, mounted once globally.",
     "light": [
-      "peach rgba(255,140,120,.42) bottom left",
-      "pink rgba(255,150,190,.40) bottom right",
+      "peach rgba(255,140,120,.42) left edge at 72% down",
+      "pink rgba(255,150,190,.40) right edge at 78% down",
       "periwinkle rgba(165,160,255,.35) top left",
       "sky rgba(150,190,255,.35) top right",
       "over --paper"
     ],
     "dark": [
-      "ember rgba(214,112,70,.55) from the bottom edge",
-      "violet rgba(120,90,210,.35) lower right",
+      "ember rgba(214,112,70,.55) centred at 78% down",
+      "violet rgba(120,90,210,.35) right at 68% down",
       "over a navy-to-slate linear ramp"
     ],
     "rules": [

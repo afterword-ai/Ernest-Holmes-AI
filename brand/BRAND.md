@@ -284,13 +284,13 @@ Three rules the compiler cannot enforce.
 
 ### The dawn wash
 
-The light theme's page is not flat. `--backdrop` lays a peach-and-pink glow across the bottom of the viewport and a
+The light theme's page is not flat. `--backdrop` lays a peach-and-pink glow across the lower third of the viewport and a
 cooler periwinkle-and-sky glow across the top. First light from below, night still at the top of the frame. Peach
 at `rgba(255,140,120,.42)` is the strongest of the four and gives the page its warmth.
 
 Ryan named this a brand element on 2026-12-21, promoted from the decorative footnote it had been. It is the mark's
 idea told by the page instead of by a drawing. A sun coming up. The dark theme has its own version, a warm ember
-rising from the bottom edge of a deep teal-navy ground, which is why the dark theme is not an inversion.
+rising through the lower third of a deep teal-navy ground, which is why the dark theme is not an inversion.
 
 What the promotion does and does not license.
 

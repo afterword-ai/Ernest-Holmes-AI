@@ -104,8 +104,8 @@ It is a stack of radial gradients over `--paper`, mounted once as `.backdrop`, a
 
 | Theme | Stops |
 |---|---|
-| Light | Peach `rgba(255,140,120,.42)` bottom left, pink `rgba(255,150,190,.40)` bottom right, periwinkle `rgba(165,160,255,.35)` top left, sky `rgba(150,190,255,.35)` top right, over `--paper` |
-| Dark | Ember `rgba(214,112,70,.55)` from the bottom edge, violet `rgba(120,90,210,.35)` lower right, over a navy-to-slate linear ramp |
+| Light | Peach `rgba(255,140,120,.42)` left edge at 72% down, pink `rgba(255,150,190,.40)` right edge at 78% down, periwinkle `rgba(165,160,255,.35)` top left, sky `rgba(150,190,255,.35)` top right, over `--paper` |
+| Dark | Ember `rgba(214,112,70,.55)` centred at 78% down, violet `rgba(120,90,210,.35)` right at 68% down, over a navy-to-slate linear ramp |
 
 Peach is the strongest light stop and the one that gives the page its warmth. It is a brand colour as this wash.
 There is no `--peach` token, by design, so it cannot become a fill.

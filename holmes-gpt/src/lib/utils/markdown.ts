@@ -56,17 +56,31 @@ export function renderMarkdown(source: string): string {
 
   // Consecutive "> " lines become one blockquote. The server writes cited
   // passages this way (see server/packs/quotes.ts), citation on the last line.
-  let quote: string[] = [];
+  // A quoted line that ended in two spaces is a hard break: the line belongs
+  // with the next one inside a single paragraph. That is how verse keeps its
+  // shape — a poem split into one paragraph per line reads as a list, and a
+  // poem joined into one line reads as a sentence the teacher never wrote.
+  let quote: { text: string; brk: boolean }[] = [];
   const closeQuote = () => {
     if (quote.length === 0) return;
-    const last = CITATION.exec(quote[quote.length - 1]);
+    const last = CITATION.exec(quote[quote.length - 1].text);
     const body = last ? quote.slice(0, -1) : quote;
     const footer = last
       ? `<footer><cite>${inline(escapeHtml(last[1]))}</cite></footer>`
       : "";
-    out.push(
-      `<blockquote>${body.map((l) => `<p>${escapeHtml(l)}</p>`).join("")}${footer}</blockquote>`,
-    );
+
+    const paras: string[] = [];
+    let run: string[] = [];
+    for (const line of body) {
+      run.push(escapeHtml(line.text));
+      if (!line.brk) {
+        paras.push(`<p>${run.join("<br>")}</p>`);
+        run = [];
+      }
+    }
+    if (run.length) paras.push(`<p>${run.join("<br>")}</p>`);
+
+    out.push(`<blockquote>${paras.join("")}${footer}</blockquote>`);
     quote = [];
   };
 
@@ -75,7 +89,9 @@ export function renderMarkdown(source: string): string {
     const quoted = QUOTE.exec(line);
     if (quoted) {
       closeList();
-      if (quoted[1].trim()) quote.push(quoted[1].trim());
+      // Read the break off the untrimmed line: `line` has lost the spaces.
+      const brk = /\S {2,}$/.test(raw);
+      if (quoted[1].trim()) quote.push({ text: quoted[1].trim(), brk });
       continue;
     }
     closeQuote();

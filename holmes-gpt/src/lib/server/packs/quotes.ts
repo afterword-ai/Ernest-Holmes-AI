@@ -30,7 +30,10 @@ export function retrieve(packId: string, query: string, limit = 4): Retrieved {
 
   hits.forEach((h, i) => refs.set(`Q${i + 1}`, h.passage));
   const items = [...refs]
-    .map(([label, p]) => `[${label}] (${cite(p)})\n${p.text}`)
+    .map(
+      ([label, p]) =>
+        `[${label}]${p.form === "verse" ? " [verse]" : ""} (${cite(p)})\n${p.text}`,
+    )
     .join("\n\n");
 
   const block = `\n\n**PASSAGES FROM THE PUBLISHED WRITING (optional):**
@@ -43,14 +46,28 @@ How to use them:
 - To quote, put the marker on a line by itself, for example:
 [[Q1]]
 The app replaces the marker with the exact passage and its citation. Do not type the passage, any part of it, or its citation yourself, and never put your own words in quotation marks.
+- A passage marked [verse] is poetry. Quote it only by its marker; its line breaks are part of it and the app keeps them.
 - You may draw on the ideas of these passages in your own words without quoting.
 - If none of them fits, ignore them and answer in your own voice. Do not mention that they were provided.`;
 
   return { block, refs };
 }
 
-/** The quote block a marker becomes: Markdown "> " lines, citation last. */
+/**
+ * The quote block a marker becomes: Markdown "> " lines, citation last.
+ *
+ * Verse keeps its line breaks. Inside a blockquote consecutive lines would
+ * otherwise reflow into one paragraph, so each line but the last ends with
+ * the two spaces that make a hard break.
+ */
 export function quoteBlock(p: Passage): string {
+  if (p.form === "verse") {
+    const lines = p.text.split("\n").map((l) => l.trim());
+    const body = lines.map((l, i) =>
+      i < lines.length - 1 ? `> ${l}  ` : `> ${l}`,
+    );
+    return `\n\n${body.join("\n")}\n>\n> (${cite(p)})\n\n`;
+  }
   return `\n\n> ${p.text}\n> (${cite(p)})\n\n`;
 }
 

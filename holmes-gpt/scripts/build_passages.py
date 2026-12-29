@@ -293,7 +293,20 @@ def emerson_passages(text, work, year, prefix):
     section = None
     started = not gated
     buf: list[str] = []
+    vbuf: list[str] = []
     out = []
+
+    def emit(text, form):
+        out.append({
+            "id": f"{prefix}-{len(out):05d}",
+            "work": work,
+            "year": year,
+            "section": section,
+            "page": None,
+            "attribution": "signed",
+            "form": form,
+            "text": text,
+        })
 
     def flush():
         nonlocal buf
@@ -305,15 +318,25 @@ def emerson_passages(text, work, year, prefix):
             return
         if EM_FRONT_MATTER.search(body):
             return
-        out.append({
-            "id": f"{prefix}-{len(out):05d}",
-            "work": work,
-            "year": year,
-            "section": section,
-            "page": None,
-            "attribution": "signed",
-            "text": body,
-        })
+        emit(body, "prose")
+
+    def flush_verse():
+        """One poem, or one run of it, with its line breaks intact.
+
+        Joined into a paragraph it would read as a sentence Emerson never
+        wrote, so the lines are kept and the record says it is verse.
+        """
+        nonlocal vbuf
+        if not vbuf:
+            return
+        lines = vbuf
+        vbuf = []
+        if len(lines) < 2:
+            return  # a single stray line is not a poem
+        body = "\n".join(lines).strip()
+        if len(body.split()) < 12:
+            return
+        emit(body, "verse")
 
     for idx, line in enumerate(stripped):
         if not line:
@@ -321,6 +344,7 @@ def emerson_passages(text, work, year, prefix):
 
         m = EM_CHAPTER.fullmatch(line)
         if m and len(line) < 60:
+            flush_verse()
             flush()
             started = True
             if m.group("title"):
@@ -336,6 +360,7 @@ def emerson_passages(text, work, year, prefix):
             # The title is set again under the epigraph; don't treat the
             # repeat as a new section.
             if title != section:
+                flush_verse()
                 flush()
                 section = title
                 started = True
@@ -345,9 +370,11 @@ def emerson_passages(text, work, year, prefix):
             continue
 
         if verse[idx]:
-            flush()  # don't let a poem run into the prose after it
+            flush()  # a poem never runs on into the prose around it
+            vbuf.append(line)
             continue
 
+        flush_verse()
         buf.append(line)
         if len(" ".join(buf).split()) >= TARGET_WORDS:
             joined = " ".join(buf)
@@ -358,6 +385,7 @@ def emerson_passages(text, work, year, prefix):
                 buf = [parts[-1]]
             else:
                 flush()
+    flush_verse()
     flush()
     return out
 
@@ -406,7 +434,10 @@ def main():
     signed = sum(1 for r in records if r["attribution"] == "signed")
     cited = sum(1 for r in records if r.get("page"))
     words = sum(len(r["text"].split()) for r in records)
+    verse = sum(1 for r in records if r.get("form") == "verse")
     print(f"{pack}: {len(records)} passages, {signed} signed, {cited} with a page")
+    if verse:
+        print(f"       {verse} of them verse, line breaks kept")
     print(f"       {words:,} words indexed" + (f" of {total_words:,} in the corpus" if total_words else ""))
     print(f"       -> {dest}")
 

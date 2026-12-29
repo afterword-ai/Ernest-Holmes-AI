@@ -132,3 +132,44 @@ describe("aborted replies", () => {
     }
   });
 });
+
+describe("verse keeps its lines", () => {
+  const poem: Passage = {
+    id: "conduct-of-life-1860-00001",
+    work: "The Conduct of Life",
+    year: 1860,
+    section: "Fate",
+    page: null,
+    attribution: "signed",
+    form: "verse",
+    text: "Delicate omens traced in air\nTo the lone bard true witness bare;\nBirds with auguries on their wings",
+  };
+
+  it("renders each line as its own quoted line with a hard break", () => {
+    const out = quoteBlock(poem);
+    expect(out).toContain("> Delicate omens traced in air  \n");
+    expect(out).toContain("> To the lone bard true witness bare;  \n");
+    // The last line of the poem takes no trailing break.
+    expect(out).toContain("> Birds with auguries on their wings\n");
+    expect(out).toContain("> (The Conduct of Life (1860), Fate)");
+  });
+
+  it("never runs the poem together into a sentence", () => {
+    expect(quoteBlock(poem)).not.toContain("traced in air To the lone bard");
+  });
+
+  it("renders to HTML with the line breaks a reader can see", () => {
+    const refs = new Map([["Q1", poem]]);
+    const html = renderMarkdown(expandMarkers("[[Q1]]", refs));
+    expect(html).toContain("<blockquote>");
+    // Two breaks between the poem's three lines, so it reads as verse.
+    expect((html.match(/<br\s*\/?>/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("expands a marker to the verse block", () => {
+    const refs = new Map([["Q1", poem]]);
+    const out = expandMarkers("Consider this:\n[[Q1]]\n", refs);
+    expect(out).toContain("> Delicate omens traced in air  ");
+    expect(out).not.toContain("[[Q1]]");
+  });
+});

@@ -21,6 +21,17 @@ import { join, resolve } from "node:path";
 
 export type Attribution = "signed" | "introduced";
 
+/**
+ * Prose or verse. Absent means prose, so the indexes built before this
+ * existed stay valid.
+ *
+ * It matters because verse cannot survive being joined into a paragraph: the
+ * line breaks are part of what the teacher wrote, and a poem run together
+ * reads as a sentence they never set down. A record marked "verse" keeps its
+ * newlines, and quoteBlock() renders them.
+ */
+export type PassageForm = "prose" | "verse";
+
 export interface Passage {
   id: string;
   work: string;
@@ -32,6 +43,8 @@ export interface Passage {
    *  than none. */
   page: number | null;
   attribution: Attribution;
+  /** Absent means prose. */
+  form?: PassageForm;
   text: string;
 }
 

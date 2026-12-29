@@ -141,10 +141,16 @@ the field would not be.
 
 Two other things about his index are deliberate:
 
-- **Epigraph verse is left out.** Emerson sets a poem under most essay titles.
-  Run together into a paragraph it reads as prose, and the model would quote it
-  as a sentence he wrote. The builder detects those blocks and skips them, which
-  is most of the 21,000 words that the index does not carry.
+- **Epigraph verse is indexed as verse.** Emerson sets a poem under most essay
+  titles. Run together into a paragraph it would read as prose, and the model
+  would quote it as a sentence he wrote, so a verse record keeps its newlines
+  and carries `"form": "verse"`. `quoteBlock()` renders those lines with hard
+  breaks and the renderer turns them into one quoted stanza. 231 of his
+  passages are verse.
+
+  `form` is optional and absent means prose, so the indexes built before it
+  existed stay valid.
+
 - **Only his own prose is indexed.** The three posthumous volumes were collected
   by his son and his literary executor; their notes and introductions are cut
   upstream, and `sources.json` records the caveat on each of those works.

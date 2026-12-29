@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cite, hasPassages, passageCount, quotable, search } from "./passages";
+import { quoteBlock } from "./quotes";
 
 // The indexes are not in this repository (docs/PACKS.md), so this checks the
 // built index when one is present and stays quiet when it is not. Run
@@ -22,10 +23,27 @@ describe.skipIf(!built)("the built Emerson index", () => {
     }
   });
 
-  it("leaves the epigraph poems out, so no verse is quoted as a sentence", () => {
-    const hits = search("emerson", "delicate omens traced in air", { limit: 5 });
-    for (const { passage } of hits) {
-      expect(passage.text).not.toContain("Delicate omens traced in air");
-    }
+  it("indexes the epigraph poems as verse, with their lines intact", () => {
+    const hits = search("emerson", "delicate omens traced in air bard", {
+      limit: 5,
+    });
+    const poem = hits.find(({ passage }) =>
+      passage.text.includes("Delicate omens traced in air"),
+    );
+    expect(poem).toBeDefined();
+    expect(poem!.passage.form).toBe("verse");
+    expect(poem!.passage.text).toContain("\n");
+    // Quoted, it keeps the breaks rather than reading as a sentence.
+    const block = quoteBlock(poem!.passage);
+    expect(block).toContain("> Delicate omens traced in air  ");
+    expect(block).not.toContain("traced in air To the lone bard");
+  });
+
+  it("keeps prose and verse apart", () => {
+    const prose = search("emerson", "discussing the theory of the age", {
+      limit: 1,
+    });
+    expect(prose[0].passage.form).toBe("prose");
+    expect(prose[0].passage.text).not.toContain("\n");
   });
 });

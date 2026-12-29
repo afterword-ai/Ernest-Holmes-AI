@@ -68,11 +68,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Read-only on purpose: staging checks live's packs and never installs them.
+      # Staging has its own copy, so a new index can be tried here before live.
       - name: Check the teacher indexes are on the host
         run: |
           for teacher in holmes hopkins eddy; do
-            file="/srv/projects/holmes-gpt/packs/$teacher/passages.jsonl"
+            file="/srv/projects/afterword-staging/packs/$teacher/passages.jsonl"
             test -s "$file" || { echo "::error::Missing $file. See holmes-gpt/docs/STAGING.md."; exit 1; }
             sha256sum "$file"
           done

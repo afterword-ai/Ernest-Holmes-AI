@@ -17,9 +17,9 @@ checked here before anything goes to live.
 | Port (loopback) | 5544 | 5545 |
 | Database volume | `holmes-gpt-data` | `afterword-staging-data` |
 | Image tag | `latest` | `staging-<sha>` |
-| Teacher indexes | `packs/` | live's `packs/`, read-only |
+| Teacher indexes | its own `packs/` | its own `packs/` |
 
-Staging reads live's indexes; [PACKS.md](PACKS.md) explains the consequence.
+Nothing in this setup writes to live's directory.
 
 ## Deploying a branch
 
@@ -35,30 +35,29 @@ The branch must contain `docker-compose.staging.yml` and the workflow, so merge
 
 ## One-time setup
 
-In this order. Every step except the fetch in step 2 changes something shared.
-Server commands run on kamatera1 as root.
+In this order. Server commands run on kamatera1 as root.
 
 **1. DNS.** In Cloudflare, add `staging` for `ernestholmes.us`, pointing where
 the main record points. Leave it "DNS only" until step 6 has worked.
 
-**2. Teacher indexes.** From `holmes-gpt/` on a machine with access to the
-private packs:
-
-```sh
-PACKS_DIR=/tmp/afterword-packs ./scripts/sync-packs.sh
-rsync -rt /tmp/afterword-packs/ kamatera1:/srv/projects/holmes-gpt/packs/
-ssh kamatera1 'chmod -R a+rX /srv/projects/holmes-gpt/packs'
-```
-
-This is live's directory. The live container was created before the packs mount
-existed, so it does not read it until its next deploy.
-
-**3. Server directory.**
+**2. Server directory.**
 
 ```sh
 install -d -m 0750 -o root -g actions-runner /srv/projects/afterword-staging
 install -d -m 0750 -o root -g actions-runner /srv/projects/afterword-staging/secrets
 ```
+
+**3. Teacher indexes.** From `holmes-gpt/` on a machine with access to the
+private packs:
+
+```sh
+PACKS_DIR=/tmp/afterword-packs ./scripts/sync-packs.sh
+rsync -rt /tmp/afterword-packs/ kamatera1:/srv/projects/afterword-staging/packs/
+ssh kamatera1 'chmod -R a+rX /srv/projects/afterword-staging/packs'
+```
+
+Live needs its own copy in `/srv/projects/holmes-gpt/packs` before its next
+deploy; that is a change to live, so it waits for that decision.
 
 **4. Admin password and API key.** Typed in by the owner, never committed or
 pasted into a chat. Use an Anthropic key of its own with a low monthly spend
@@ -136,5 +135,4 @@ rm /etc/nginx/sites-enabled/staging.ernestholmes.us.conf
 nginx -t && systemctl reload nginx
 ```
 
-That keeps the staging database. Leave `/srv/projects/holmes-gpt/packs` alone;
-it is live's.
+That keeps the staging database.

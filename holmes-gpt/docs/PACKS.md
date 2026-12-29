@@ -116,17 +116,12 @@ site traces to an exact build of an exact text.
 
 ## Staging
 
-Setup and use: [STAGING.md](STAGING.md).
+Staging runs at `staging.ernestholmes.us` on kamatera1 and has **its own packs
+directory**, `/srv/projects/afterword-staging/packs`. A new or rebuilt index can
+be reviewed there before live serves it, and nothing done for staging can change
+what the live site quotes.
 
-Staging runs at `staging.ernestholmes.us` on kamatera1 and **reads live's packs
-directory**. That makes the staging deploy read-only on packs: it verifies the
-indexes are present and refuses to deploy if they are not, but it never
-fetches, installs or rolls them back. A staging run that could write that
-directory would be changing what the live site quotes.
-
-The consequence is worth stating plainly, because it cuts against staging-first:
-**a new or rebuilt index cannot be reviewed on staging before live serves it.**
-Corpus review has to happen earlier — in the research repo, or locally with
-`PACKS_DIR` pointed somewhere else. If that becomes the thing that hurts, giving
-staging its own directory is two lines of compose, and the deploy already
-refuses loudly when an index is missing.
+The staging deploy checks that every index is present and refuses to run if one
+is not. It never fetches or installs them; that is a manual copy, in
+[STAGING.md](STAGING.md). The two directories can therefore drift, so compare
+the sha256 of each index before treating a staging check as proof for live.

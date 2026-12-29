@@ -75,19 +75,21 @@ grew at different times:
 |---|---|---|
 | `eddy` | copied | the research repo already writes this app's record shape |
 | `hopkins` | converted | her index predates that shape; `build_passages.py` renames the fields |
-| `holmes` | built here | his corpus never moved into the research repo |
+| `holmes` | built here | his index predates the research repo's own builder |
 
-**Holmes is the odd one out and it is worth fixing.** His cleaned texts still
-sit in an archive folder outside any git repository, named by
-`holmes/sources.json`. Every other teacher's texts, provenance and copyright
-basis live together in the research repo. His do not, so his corpus has no
-sourcing record of the kind Hopkins and Eddy have.
+All three teachers' texts now live in the research repo, with their
+provenance and copyright basis beside them. Holmes was the exception until
+2026-12-28: his four works sat in an archive folder on an external drive, with
+no sourcing record and no second copy. One thing about him is still unlike the
+others, and `people/ernest-holmes/research/sourcing.md` says so — the original
+build kept no raw downloads, so his cleaning cannot be re-run against its own
+input.
 
 To rebuild a single pack:
 
 ```bash
 PERSON=mary-baker-eddy python3 scripts/build_book_index.py   # in the research repo
-HOLMES_CORPUS=/path/to/layer1-public-domain python3 scripts/build_passages.py holmes
+python3 scripts/build_passages.py holmes                     # HOLMES_CORPUS defaults to the research repo
 ```
 
 ## Production
@@ -116,15 +118,12 @@ site traces to an exact build of an exact text.
 
 ## Staging
 
-Staging runs at `staging.ernestholmes.us` on kamatera1 and **reads live's packs
-directory**. That makes the staging deploy read-only on packs: it verifies the
-indexes are present and refuses to deploy if they are not, but it never
-fetches, installs or rolls them back. A staging run that could write that
-directory would be changing what the live site quotes.
+Staging runs at `staging.ernestholmes.us` on kamatera1 and has **its own packs
+directory**, `/srv/projects/afterword-staging/packs`. A new or rebuilt index can
+be reviewed there before live serves it, and nothing done for staging can change
+what the live site quotes.
 
-The consequence is worth stating plainly, because it cuts against staging-first:
-**a new or rebuilt index cannot be reviewed on staging before live serves it.**
-Corpus review has to happen earlier — in the research repo, or locally with
-`PACKS_DIR` pointed somewhere else. If that becomes the thing that hurts, giving
-staging its own directory is two lines of compose, and the deploy already
-refuses loudly when an index is missing.
+The staging deploy checks that every index is present and refuses to run if one
+is not. It never fetches or installs them; that is a manual copy, in
+[STAGING.md](STAGING.md). The two directories can therefore drift, so compare
+the sha256 of each index before treating a staging check as proof for live.

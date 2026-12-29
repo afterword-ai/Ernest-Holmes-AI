@@ -51,7 +51,7 @@
       <div class="mx-auto flex min-h-full w-full max-w-7xl flex-col justify-center gap-8 px-4 pt-10 pb-[calc(2.5rem+20svh)] sm:px-8 lg:px-12">
         <div class="rise text-center">
           <p class="eyebrow mb-4">{greeting}</p>
-          <h1 class="text-display font-medium text-balance">What is on your heart today?</h1>
+          <h1 class="text-display font-medium text-balance">Sit down with a great teacher. Ask anything.</h1>
         </div>
 
         <div class="rise mx-auto w-full max-w-2xl" style="animation-delay: 80ms">

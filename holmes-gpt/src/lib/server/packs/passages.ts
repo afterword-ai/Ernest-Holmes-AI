@@ -48,7 +48,9 @@ function indexPath(packId: string): string {
 const STOP = new Set(
   `a an and are as at be but by for from had has have he her his i if in into is it
    its me my no not of on or our she so than that the their them then there these
-   they this to us was we were what when which who will with you your`.split(/\s+/),
+   they this to us was we were what when which who will with you your`.split(
+    /\s+/,
+  ),
 );
 
 /** Crude suffix stripping. Enough to match "healing" with "heal", no more. */
@@ -179,36 +181,6 @@ export function cite(passage: Passage): string {
   if (passage.section) out += `, ${passage.section}`;
   if (passage.page) out += `, p. ${passage.page}`;
   return out;
-}
-
-/**
- * The retrieved passages, as a block for the system prompt.
- *
- * This is the one place the model is handed real words. Everything else it
- * produces is its own composition in the teacher's idiom, so the block has to
- * be explicit about which is which: quote only from here, reproduce the words
- * exactly, carry the citation as given, and never attach a citation to a
- * sentence the model wrote itself.
- */
-export function promptBlock(packId: string, query: string, limit = 6): string {
-  if (!hasPassages(packId)) return "";
-  const hits = search(packId, query, { limit });
-  if (hits.length === 0) return "";
-
-  const items = hits
-    .map((h) => `[${cite(h.passage)}]\n${h.passage.text}`)
-    .join("\n\n");
-
-  return `\n\nPASSAGES FROM THE PUBLISHED WRITING, retrieved for this question.
-These are verbatim. They are the only text you may put in quotation marks.
-
-${items}
-
-Rules for these passages:
-- Quote only from the text above, and reproduce it word for word inside the quotation marks. Do not modernise, trim mid-sentence without an ellipsis, or correct the spelling and punctuation of the period.
-- When you quote, give the citation exactly as it appears in the brackets above.
-- Never attach one of these citations to a sentence you composed. If you are putting it in your own words, say so and cite nothing.
-- If these passages do not answer the question, say that the writing does not address it directly and answer in your own words, unquoted. Do not stretch a passage to cover something it does not say.`;
 }
 
 /**

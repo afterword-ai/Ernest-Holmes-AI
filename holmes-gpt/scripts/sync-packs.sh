@@ -23,7 +23,7 @@ PACKS_DIR="${PACKS_DIR:-$APP_DIR/packs}"
 PACKAGES_REPO="${AFTERWORD_PACKAGES_REPO:-afterword-ai/afterword-packs}"
 PACKAGES_REF="${AFTERWORD_PACKAGES_REF:-main}"
 RESEARCH_REPO="${RESEARCH_REPO:-$HOME/Sites/new-thought-research}"
-HOLMES_CORPUS="${HOLMES_CORPUS:-/Volumes/Ziggy/Sites/_Archive/HolmesAI-training-corpus/layer1-public-domain}"
+HOLMES_CORPUS="${HOLMES_CORPUS:-$RESEARCH_REPO/people/ernest-holmes/sources/clean}"
 
 PACK_IDS=(holmes hopkins eddy)
 
@@ -85,9 +85,8 @@ fetch_published() {
 #
 #   eddy     the research repo already writes this app's record shape, so copy
 #   hopkins  her index predates that shape; build_passages.py renames the fields
-#   holmes   his corpus never moved into the research repo. It still sits in the
-#            archive folder named by holmes/sources.json, with no sourcing record
-#            of the kind Hopkins and Eddy have. Worth fixing.
+#   holmes   built here, because his index predates the research repo's builder.
+#            His texts now live there like everyone else's.
 
 build_local() {
   [[ -d "$RESEARCH_REPO" ]] || {

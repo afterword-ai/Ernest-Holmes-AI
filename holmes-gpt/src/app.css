@@ -435,6 +435,31 @@
     padding-left: 1.25rem;
   }
 
+  /* A cited passage: the teacher's own words, pasted in by the server. */
+  .prose-holmes blockquote {
+    margin-inline: 0;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    color: var(--ink);
+  }
+
+  .prose-holmes blockquote p + p {
+    margin-top: 0.6em;
+  }
+
+  .prose-holmes blockquote footer {
+    margin-top: 0.6em;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .prose-holmes blockquote cite {
+    font-style: normal;
+  }
+
   .prose-holmes ul {
     list-style: disc;
   }

@@ -6,6 +6,7 @@
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import { treatmentCategories, treatmentTemplates } from "$lib/data/treatments";
   import { ui } from "$lib/state/ui.svelte";
+  import { teachers } from "$lib/state/teachers.svelte";
   import { MAX_MESSAGE_LENGTH } from "$lib/types/chat";
 
   type View = "choose" | "result";
@@ -21,6 +22,14 @@
   let abort: AbortController | undefined;
 
   const MAX_INTENTION = 600;
+
+  /**
+   * The ready-made treatments in `$lib/data/treatments` are written out in
+   * Ernest Holmes' Science of Mind wording. Another teacher composes in their
+   * own form from the intention instead, so they get the second half of this
+   * panel only.
+   */
+  const templates = $derived(teachers.offers.library);
 
   /** Splits "**TITLE**\nbody" blocks into sections. */
   const sections = $derived.by(() => {
@@ -56,7 +65,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: abort.signal,
-        body: JSON.stringify({ intention: wish }),
+        body: JSON.stringify({ intention: wish, teacher: teachers.selected }),
       });
 
       if (!res.ok) {
@@ -104,34 +113,38 @@
 
 {#if view === "choose"}
   <div class="flex flex-col gap-6">
-    <section aria-labelledby="t-templates">
-      <h3 id="t-templates" class="eyebrow mb-3">Start from a treatment</h3>
-      <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Treatment type">
-        {#each treatmentCategories as category (category.id)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={selected === category.id}
-            class="rounded-2xl border p-3.5 text-left transition-colors
-              {selected === category.id
-              ? 'border-ink bg-sunken'
-              : 'border-line hover:border-line-strong'}"
-            onclick={() => (selected = category.id)}
-          >
-            <span class="block font-medium">{category.name}</span>
-            <span class="block text-sm text-ink-2">{category.description}</span>
-          </button>
-        {/each}
-      </div>
-      <button type="button" class="btn btn-primary mt-4 w-full sm:w-auto" onclick={useTemplate}>
-        Show this treatment
-      </button>
-    </section>
+    {#if templates}
+      <section aria-labelledby="t-templates">
+        <h3 id="t-templates" class="eyebrow mb-3">Start from a treatment</h3>
+        <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Treatment type">
+          {#each treatmentCategories as category (category.id)}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selected === category.id}
+              class="rounded-2xl border p-3.5 text-left transition-colors
+                {selected === category.id
+                ? 'border-ink bg-sunken'
+                : 'border-line hover:border-line-strong'}"
+              onclick={() => (selected = category.id)}
+            >
+              <span class="block font-medium">{category.name}</span>
+              <span class="block text-sm text-ink-2">{category.description}</span>
+            </button>
+          {/each}
+        </div>
+        <button type="button" class="btn btn-primary mt-4 w-full sm:w-auto" onclick={useTemplate}>
+          Show this treatment
+        </button>
+      </section>
 
-    <hr class="border-line" />
+      <hr class="border-line" />
+    {/if}
 
     <section aria-labelledby="t-personal">
-      <h3 id="t-personal" class="eyebrow mb-1">Or write your own</h3>
+      <h3 id="t-personal" class="eyebrow mb-1">
+        {templates ? "Or write your own" : "Write your own"}
+      </h3>
       <p class="mb-3 text-sm text-ink-3">
         Describe what you want the treatment to hold and Afterword will compose it in five parts.
       </p>

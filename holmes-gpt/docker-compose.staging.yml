@@ -2,7 +2,8 @@
 # Setup and use: docs/STAGING.md.
 #
 # Separate from live in everything it can write to: project name, container,
-# port, database volume, .env, API key and its own copy of the packs.
+# port, database volume, .env and its own copy of the packs. The API key is a
+# copy of live's.
 name: afterword-staging
 
 services:

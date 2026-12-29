@@ -59,24 +59,27 @@ ssh kamatera1 'chmod -R a+rX /srv/projects/afterword-staging/packs'
 Live needs its own copy in `/srv/projects/holmes-gpt/packs` before its next
 deploy; that is a change to live, so it waits for that decision.
 
-**4. Admin password and API key.** Typed in by the owner, never committed or
-pasted into a chat. Use an Anthropic key of its own with a low monthly spend
-limit, so testing cannot use up live's budget.
+**4. Admin password and API key.** The password is generated on the server, so
+it is never shown or pasted anywhere. The key is a copy of live's.
 
 ```sh
-install -m 0640 -o root -g actions-runner /dev/null /srv/projects/afterword-staging/.env
-nano /srv/projects/afterword-staging/.env                       # ADMIN_PASSWORD=...
-
-install -m 0400 -o 1001 -g root /dev/null /srv/projects/afterword-staging/secrets/anthropic_api_key
-nano /srv/projects/afterword-staging/secrets/anthropic_api_key  # the key, one line
+D=/srv/projects/afterword-staging
+install -m 0640 -o root -g actions-runner /dev/null $D/.env
+echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" > $D/.env
+install -m 0400 -o 1001 -g root \
+  /srv/projects/holmes-gpt/secrets/anthropic_api_key $D/secrets/anthropic_api_key
 ```
 
-**5. Site password.** Prompts for it.
+Staging therefore spends from live's budget, held down by its daily limits below.
+If the key is ever replaced, replace it in both places.
+
+**5. Site password.** Username `afterword`; the password stays in
+`secrets/site_password`, readable by root only.
 
 ```sh
-htpasswd -B -c /etc/nginx/.htpasswd-afterword-staging afterword
-chown root:www-data /etc/nginx/.htpasswd-afterword-staging
-chmod 0640 /etc/nginx/.htpasswd-afterword-staging
+(umask 077; openssl rand -hex 12 > $D/secrets/site_password)
+install -m 0640 -o root -g www-data /dev/null /etc/nginx/.htpasswd-afterword-staging
+htpasswd -B -i /etc/nginx/.htpasswd-afterword-staging afterword < $D/secrets/site_password
 ```
 
 **6. nginx and the certificate.** Copy
@@ -98,10 +101,10 @@ reload nothing.
 
 ## Guardrails
 
-- **Spending:** its own API key with a spend limit in the Anthropic Console (the
-  hard stop), plus 150 questions and 400,000 tokens a day for all visitors.
+- **Spending:** 150 questions and 400,000 tokens a day for all visitors, about ten
+  cents. The key is shared with live, so its spend limit covers both.
 - **Access:** a password on every page, slowed to 5 requests a second per address.
-- **Spillover:** its own network, database, packs and key. The container is
+- **Spillover:** its own network, database and packs. The container is
   read-only apart from its database, has no Linux capabilities, and is capped at
   320 MB, one CPU and 200 processes.
 

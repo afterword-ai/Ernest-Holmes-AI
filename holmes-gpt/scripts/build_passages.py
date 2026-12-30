@@ -254,16 +254,25 @@ def _em_titlecase(raw: str) -> str:
     return " ".join(out)
 
 
-def emerson_passages(text, work, year, prefix):
+def emerson_passages(text, work, year, prefix, verse_book=False):
+    """Passages from one Emerson volume.
+
+    verse_book is set for the two books of verse, where every line of the body
+    is poetry. The run analysis below reads an essay, where verse is the
+    exception; in a book of poems it misses the couplets, which are too short
+    to analyse, and the long-lined pieces such as "Nature" and the Persian
+    translations, whose lines run past the length prose wraps at. Flattening
+    those into a paragraph is the very thing this is here to prevent.
+    """
     lines = [l.rstrip() for l in text.splitlines()]
     stripped = [l.strip() for l in lines]
     # Emerson sets an epigraph poem under most essay titles. Run together into
     # a paragraph it reads as prose, and the model would quote it as a
     # sentence he wrote. Verse is indented in these scans and prose is not, so
     # the indent is what tells them apart.
-    verse = [False] * len(lines)
+    verse = [bool(s) and verse_book for s in stripped]
     i = 0
-    while i < len(lines):
+    while i < len(lines) and not verse_book:
         if not stripped[i]:
             i += 1
             continue
@@ -272,12 +281,15 @@ def emerson_passages(text, work, year, prefix):
             j += 1
         run = stripped[i:j]
         # Prose in these scans wraps near 70 columns and runs on past the line
-        # end; verse is short, and nearly every line opens with a capital.
+        # end; verse is short, and nearly every line opens with a capital. The
+        # run is not capped: in the books of verse a poem can stand unbroken
+        # for a hundred lines, and the short lines opening in capitals already
+        # tell it from a prose paragraph.
         if len(run) >= 3:
             mean = sum(len(x) for x in run) / len(run)
             caps = sum(1 for x in run if x[:1].isupper()) / len(run)
             indented = sum(1 for x in lines[i:j] if x[:1] == " ") / len(run)
-            if mean < 55 and caps >= 0.7 and len(run) <= 40:
+            if mean < 55 and caps >= 0.7:
                 for k in range(i, j):
                     verse[k] = True
             elif indented >= 0.9 and mean < 70:
@@ -340,6 +352,11 @@ def emerson_passages(text, work, year, prefix):
 
     for idx, line in enumerate(stripped):
         if not line:
+            # In a book of verse a blank line is the stanza break, and the
+            # stanza is the unit worth quoting: May-Day runs to five hundred
+            # lines, which is a chapter, not a quotation.
+            if verse_book:
+                flush_verse()
             continue
 
         m = EM_CHAPTER.fullmatch(line)
@@ -390,6 +407,10 @@ def emerson_passages(text, work, year, prefix):
     return out
 
 
+# The two books of verse, where the whole body is poetry.
+EM_VERSE_BOOKS = {"poems-1847", "may-day-and-other-pieces-1867"}
+
+
 def build_emerson():
     """Build from the research repository's cleaned volumes and manifest."""
     root = Path(
@@ -408,6 +429,7 @@ def build_emerson():
             work=work["title"],
             year=work["year"],
             prefix=work["slug"],
+            verse_book=work["slug"] in EM_VERSE_BOOKS,
         )
     return records, manifest.get("total_words")
 

@@ -51,6 +51,7 @@ export const emerson: Pack = {
     "Why do you say imitation is suicide?",
     "What can nature teach me that books cannot?",
     "How should I think about a life that has not gone as I planned?",
+    "What were you reaching for in the poem 'Brahma'?",
   ],
   persona: {
     full: `${VOICE}\n\n${RULES}`,

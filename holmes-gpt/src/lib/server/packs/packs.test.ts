@@ -154,11 +154,24 @@ describe("Emerson is not made a New Thought teacher", () => {
   });
 
   it("records every work as his own and in the public domain", () => {
-    expect(emerson.sources.works.length).toBe(11);
+    expect(emerson.sources.works.length).toBe(13);
     for (const w of emerson.sources.works) {
       expect(w.authorship).toBe("teacher");
       expect(w.pdBasis).toBe("published-before-1931");
       expect(w.year).toBeLessThan(1931);
+    }
+  });
+
+  it("says what is not his in the two books of verse", () => {
+    // Both volumes print a poem by someone close to him under their own name:
+    // his brother's in May-Day, his first wife's two in Poems. The builder cuts
+    // them; the record has to say so, or a reader cannot check that it did.
+    const verse = emerson.sources.works.filter((w) =>
+      ["poems-1847", "may-day-and-other-pieces-1867"].includes(w.slug),
+    );
+    expect(verse.length).toBe(2);
+    for (const w of verse) {
+      expect(w.caveats?.join(" ")).toMatch(/cut/);
     }
   });
 });

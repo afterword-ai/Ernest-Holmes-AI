@@ -39,6 +39,24 @@ describe.skipIf(!built)("the built Emerson index", () => {
     expect(block).not.toContain("traced in air To the lone bard");
   });
 
+  it("holds the two books of verse, as verse throughout", () => {
+    for (const q of [
+      "concord hymn shot heard round the world",
+      "if the red slayer think he slays",
+    ]) {
+      const hits = search("emerson", q, { limit: 5 });
+      const poem = hits.find(({ passage }) =>
+        ["Poems", "May-Day and Other Pieces"].includes(passage.work),
+      );
+      expect(poem, q).toBeDefined();
+      // A book of poems holds no prose: a couplet or a long-lined piece that
+      // came through as a paragraph would be quoted as a sentence he wrote.
+      expect(poem!.passage.form).toBe("verse");
+      expect(poem!.passage.text).toContain("\n");
+      expect(cite(poem!.passage)).toMatch(/^.+ \(18\d{2}\), .+$/);
+    }
+  });
+
   it("keeps prose and verse apart", () => {
     const prose = search("emerson", "discussing the theory of the age", {
       limit: 1,

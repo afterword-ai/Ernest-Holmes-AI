@@ -1,7 +1,7 @@
 {
   "teacher": "Ralph Waldo Emerson",
   "corpusRoot": "new-thought-research/people/ralph-waldo-emerson/sources/clean",
-  "note": "Project Gutenberg transcriptions through the PGLAF mirror, cleaned by build_author_corpus.py: editorial introductions, other writers' notes, indexes and Gutenberg boilerplate are cut, and each file is checked for their absence. sha256 and word counts are of the cleaned files. These transcriptions carry no printed page numbers, so a citation names the work and the essay and no page. Epigraph verse is left out of the passage index: run together as prose it would read as a sentence he wrote. Journals, letters, poems and sermons are not included.",
+  "note": "Project Gutenberg transcriptions through the PGLAF mirror, cleaned by build_author_corpus.py: editorial introductions, other writers' notes and poems, indexes and Gutenberg boilerplate are cut, and each file is checked for their absence. sha256 and word counts are of the cleaned files. These transcriptions carry no printed page numbers, so a citation names the work and the essay or poem and no page. Verse is indexed as verse, with its line breaks kept, so a poem is never quoted as a sentence of prose he wrote. Journals, letters and sermons are not included.",
   "works": [
     {
       "slug": "essays-first-series-1841",
@@ -26,6 +26,21 @@
       "authorship": "teacher",
       "sourceUrl": "https://gutenberg.pglaf.org/2/9/4/2945/2945.txt",
       "corpusFile": "essays-second-series-1844.txt"
+    },
+    {
+      "slug": "poems-1847",
+      "title": "Poems",
+      "author": "Ralph Waldo Emerson",
+      "year": 1847,
+      "words": 22308,
+      "sha256": "910d50aa996c482de8f03652e444e2dc49571767e41ec18ea24360ff340cbd9f",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/1/2/8/4/12843/12843-0.txt",
+      "corpusFile": "poems-1847.txt",
+      "caveats": [
+        "Project Gutenberg has no 1847 printing. The text is the Poems section of the Household Edition (#12843): that book, in the readings Emerson settled on later, with a few pieces James Elliot Cabot restored. The editors' preface, their biographical sketch, the Appendix of fragments Emerson withheld and the indexes are cut, and so are the two poems by Ellen Louisa Tucker, his first wife, that he printed under her name. The transcription drops one word: the \"A\" that opens \"A secret nook in a pleasant land\" in Good-bye."
+      ]
     },
     {
       "slug": "nature-addresses-and-lectures-1849",
@@ -74,6 +89,21 @@
       "authorship": "teacher",
       "sourceUrl": "https://gutenberg.pglaf.org/3/9/8/2/39827/39827-0.txt",
       "corpusFile": "conduct-of-life-1860.txt"
+    },
+    {
+      "slug": "may-day-and-other-pieces-1867",
+      "title": "May-Day and Other Pieces",
+      "author": "Ralph Waldo Emerson",
+      "year": 1867,
+      "words": 16692,
+      "sha256": "8688610cfa9f44e01933b68a5305ccf1733672b5e2b1ca75211aa65287ebbb24",
+      "pdBasis": "published-before-1931",
+      "authorship": "teacher",
+      "sourceUrl": "https://gutenberg.pglaf.org/1/5/9/6/15963/15963.txt",
+      "corpusFile": "may-day-and-other-pieces-1867.txt",
+      "caveats": [
+        "His own 1867 volume. \"The Last Farewell\", written by his brother Edward Bliss Emerson and printed with that credit, is cut; the rest is his."
+      ]
     },
     {
       "slug": "society-and-solitude-1870",

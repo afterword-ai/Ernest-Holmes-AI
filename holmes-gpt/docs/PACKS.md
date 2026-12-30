@@ -139,18 +139,30 @@ the work and the essay — "Self-Reliance", in _Essays: First Series_ — and
 leaves `page` null. A citation that is absent is honest; one invented to fill
 the field would not be.
 
-Two other things about his index are deliberate:
+Three other things about his index are deliberate:
 
-- **Epigraph verse is indexed as verse.** Emerson sets a poem under most essay
-  titles. Run together into a paragraph it would read as prose, and the model
-  would quote it as a sentence he wrote, so a verse record keeps its newlines
-  and carries `"form": "verse"`. `quoteBlock()` renders those lines with hard
-  breaks and the renderer turns them into one quoted stanza. 231 of his
-  passages are verse.
+- **Verse is indexed as verse.** Emerson sets a poem under most essay titles,
+  and two of his thirteen volumes are nothing but poems. Run together into a
+  paragraph verse would read as prose, and the model would quote it as a
+  sentence he wrote, so a verse record keeps its newlines and carries
+  `"form": "verse"`. `quoteBlock()` renders those lines with hard breaks and the
+  renderer turns them into one quoted stanza. 787 of his passages are verse.
 
   `form` is optional and absent means prose, so the indexes built before it
   existed stay valid.
 
-- **Only his own prose is indexed.** The three posthumous volumes were collected
-  by his son and his literary executor; their notes and introductions are cut
-  upstream, and `sources.json` records the caveat on each of those works.
+- **The two books of verse are verse throughout.** `build_passages.py` tells
+  verse from prose by the shape of a run of lines, which works inside an essay,
+  where verse is the exception. In a book of poems it misses the couplets, too
+  short to analyse, and the long-lined pieces whose lines run past the width
+  prose wraps at. So those two volumes are listed in `EM_VERSE_BOOKS` and every
+  line of their body is verse by definition. In them a blank line ends a record,
+  so the unit is the stanza: _May-Day_ runs to five hundred lines, which is a
+  chapter, not a quotation.
+
+- **Only his own words are indexed.** The three posthumous volumes were
+  collected by his son and his literary executor; their notes and introductions
+  are cut upstream. So are three poems that are not his, printed in his books
+  under their authors' names: his brother's "The Last Farewell" in _May-Day_,
+  and his first wife's "Lines" and "The Violet" in _Poems_. `sources.json`
+  records the caveat on each of those works.

@@ -57,6 +57,23 @@ describe.skipIf(!built)("the built Emerson index", () => {
     }
   });
 
+  it("finds a poem by its title", () => {
+    // How a reader asks for a poem: by name. The name is often nowhere in the
+    // lines — Brahma says "Brahmin", never "Brahma" — so the heading has to be
+    // searched too, and it has to be the poem's own heading and not the
+    // subtitle under it, which once stood in its place.
+    for (const [query, title] of [
+      ["what were you reaching for in the poem Brahma?", "Brahma"],
+      ["Concord Hymn", "Concord Hymn"],
+      ["the Rhodora", "The Rhodora"],
+    ]) {
+      const hit = search("emerson", query, { limit: 3 })[0];
+      expect(hit, query).toBeDefined();
+      expect(hit.passage.section, query).toBe(title);
+      expect(hit.passage.form, query).toBe("verse");
+    }
+  });
+
   it("keeps prose and verse apart", () => {
     const prose = search("emerson", "discussing the theory of the age", {
       limit: 1,

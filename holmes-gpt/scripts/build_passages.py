@@ -214,6 +214,31 @@ EM_CHAPTER = re.compile(
 # A heading: a short line in capitals, as these scans set essay titles.
 EM_HEADING = re.compile(r"^[A-Z][A-Z0-9 .,:;'’?!()&—-]{2,58}$")
 
+# A title often carries a line under it in the same capitals, saying where the
+# piece was given, whom it was written for, or what it was translated from:
+#
+#     CONCORD HYMN
+#
+#     SUNG AT THE COMPLETION OF THE BATTLE
+#     MONUMENT, JULY 4, 1837
+#
+# Each of those lines reads as a heading on its own, and the last one won, so
+# the poem was cited as "Monument, July 4, 1837". These are the shapes such a
+# line takes; a line matching one is passed over and the title above it stands.
+# Anything else is a title, so a group heading followed by a poem's own title
+# still gives way to the poem, as "Brahma" does under "Occasional and
+# Miscellaneous Pieces".
+EM_SUBTITLE = re.compile(
+    r"""^(
+        .*\b1[5-9][0-9]{2}\b            # any line carrying a year
+      | (AN?\s+)?(ORATION|ADDRESS|ESSAY|LECTURE|DISCOURSE|SERMON|SPEECH|HYMN)\s+
+        (DELIVERED|READ|SPOKEN|SUNG|PRONOUNCED|GIVEN)\b.*
+      | (SUNG|READ|SPOKEN|DELIVERED|WRITTEN|INSCRIBED|TRANSLATED|ON\s+BEING|
+         FROM\s+THE|AFTER\s+THE|TO\s+BE\s+|IN\s+ANSWER|BY\s+)\b.*
+    )$""",
+    re.VERBOSE,
+)
+
 # Capitalised lines that are not essay titles. Front matter and apparatus.
 EM_NOT_A_TITLE = {
     "CONTENTS", "CONTENTS.", "INDEX", "APPENDIX", "NOTES", "PREFACE",
@@ -373,7 +398,9 @@ def emerson_passages(text, work, year, prefix, verse_book=False):
             and line.upper() not in EM_NOT_A_TITLE
             and not line.endswith(",")  # a salutation, not a title
         ):
-            title = _em_titlecase(line)
+            if EM_SUBTITLE.search(line):
+                continue  # the line under a title, not a title of its own
+            title = _em_titlecase(line).rstrip(":")
             # The title is set again under the epigraph; don't treat the
             # repeat as a new section.
             if title != section:

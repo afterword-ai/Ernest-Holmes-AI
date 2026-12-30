@@ -112,7 +112,16 @@ function build(packId: string): Index {
 
   for (const passage of passages) {
     const counts = new Map<string, number>();
+    // The section heading is searched along with the body. A poem's title is
+    // often the only place its subject is named: "Brahma" appears nowhere in
+    // the lines of Brahma, which say "Brahmin", so asking for the poem by name
+    // found nothing. Counted once each, so a heading points at its passage
+    // without outweighing the words themselves. The work title is left out: it
+    // repeats across every passage of a volume and names nothing particular.
     const terms = tokens(passage.text);
+    if (passage.section) {
+      for (const term of new Set(tokens(passage.section))) terms.push(term);
+    }
     for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1);
     for (const term of counts.keys()) {
       docFreq.set(term, (docFreq.get(term) ?? 0) + 1);

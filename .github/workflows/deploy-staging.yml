@@ -71,7 +71,7 @@ jobs:
       # Staging has its own copy, so a new index can be tried here before live.
       - name: Check the teacher indexes are on the host
         run: |
-          for teacher in holmes hopkins eddy; do
+          for teacher in holmes hopkins eddy emerson; do
             file="/srv/projects/afterword-staging/packs/$teacher/passages.jsonl"
             test -s "$file" || { echo "::error::Missing $file. See holmes-gpt/docs/STAGING.md."; exit 1; }
             sha256sum "$file"

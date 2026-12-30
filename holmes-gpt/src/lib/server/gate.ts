@@ -11,6 +11,9 @@ import {
   recordMetric,
   recordUsage,
   secondsUntil,
+  SITE,
+  siteRequestLimiter,
+  siteTokenLimiter,
 } from "./security";
 
 export interface Caller {
@@ -71,6 +74,23 @@ export function admit(event: RequestEvent): Caller | Response {
     );
   }
 
+  // Last, so a visitor who is already blocked cannot use up everyone's share.
+  const siteTokens = siteTokenLimiter.peek(SITE);
+  const site = siteTokens.allowed ? siteRequestLimiter.hit(SITE) : siteTokens;
+  if (!site.allowed) {
+    recordMetric("dailyUsageExceeded");
+    console.warn("[limits] the site-wide daily limit has been reached");
+    const wait = secondsUntil(site.resetAt);
+    return json(
+      {
+        error:
+          "Afterword has answered all the questions it can today. Please come back tomorrow.",
+        retryAfter: wait,
+      },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
+  }
+
   return { ip, userAgent: userAgent ?? "", sessionId: event.locals.sessionId };
 }
 
@@ -108,11 +128,10 @@ export function streamResponse(
           controller.enqueue(encoder.encode(chunk));
         }
         const { text, usage } = await reply.done;
-        dailyTokenLimiter.add(
-          caller.ip,
-          usage.inputTokens + usage.outputTokens,
-        );
-        recordUsage(usage.inputTokens + usage.outputTokens, usage.cost);
+        const tokens = usage.inputTokens + usage.outputTokens;
+        dailyTokenLimiter.add(caller.ip, tokens);
+        siteTokenLimiter.add(SITE, tokens);
+        recordUsage(tokens, usage.cost);
         try {
           onComplete(text, usage);
         } catch (error) {

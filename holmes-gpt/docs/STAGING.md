@@ -71,17 +71,19 @@ ssh kamatera1 'chmod -R a+rX /srv/projects/afterword-staging/packs'
 Live needs its own copy in `/srv/projects/holmes-gpt/packs` before its next
 deploy; that is a change to live, so it waits for that decision.
 
-**4. Admin password and API key.** Typed in by the owner, never committed or
-pasted into a chat. Use an Anthropic key of its own with a low monthly spend
-limit, so testing cannot use up live's budget.
+**4. Admin password and API key.** The password is generated on the server, so
+it is never shown or pasted anywhere. The key is a copy of live's.
 
 ```sh
-install -m 0640 -o root -g actions-runner /dev/null /srv/projects/afterword-staging/.env
-nano /srv/projects/afterword-staging/.env                       # ADMIN_PASSWORD=...
-
-install -m 0400 -o 1001 -g root /dev/null /srv/projects/afterword-staging/secrets/anthropic_api_key
-nano /srv/projects/afterword-staging/secrets/anthropic_api_key  # the key, one line
+D=/srv/projects/afterword-staging
+install -m 0640 -o root -g actions-runner /dev/null $D/.env
+echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" > $D/.env
+install -m 0400 -o 1001 -g root \
+  /srv/projects/holmes-gpt/secrets/anthropic_api_key $D/secrets/anthropic_api_key
 ```
+
+Staging therefore spends from live's budget, held down by its daily limits
+below. If the key is ever replaced, replace it in both places.
 
 **5. Site password.** Prompts for it. The `-c` creates the file and discards
 any password already in it, so it belongs only to a first install.
@@ -108,6 +110,17 @@ reload nothing.
 **7. Proxy.** Turn the Cloudflare record to "Proxied", to match live.
 
 **8. First deploy**, with the command above.
+
+## Guardrails
+
+- **Spending:** 150 questions and 400,000 tokens a day for all visitors, about ten
+  cents. The key is shared with live, so its spend limit covers both.
+- **Access:** a password on every page, slowed to 5 requests a second per address.
+- **Spillover:** its own network, database and packs. The container is
+  read-only apart from its database, has no Linux capabilities, and is capped at
+  320 MB, one CPU and 200 processes.
+
+The daily counts are in memory and restart from zero when the container does.
 
 ## Changing a secret
 

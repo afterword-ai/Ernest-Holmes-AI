@@ -48,7 +48,7 @@ This directory contains technical and development documentation for Holmes AI, f
 
 - **Runtime**: Node.js with SvelteKit API routes
 - **Database**: SQLite with better-sqlite3
-- **AI Integration**: Claude 3 Haiku (Anthropic)
+- **AI Integration**: Claude Haiku 5.5 (Anthropic)
 - **Authentication**: Anonymous user identification
 
 ### **Development Tools**
@@ -189,8 +189,8 @@ DATABASE_PATH=./data/holmes.db
 
 ### **AI Configuration**
 
-- **Provider**: Anthropic Claude 3 Haiku
-- **Model**: claude-3-haiku-20240307
+- **Provider**: Anthropic Claude Haiku 5.5
+- **Model**: claude-haiku-5-5
 - **Rate Limiting**: Built-in protection
 - **Error Handling**: Graceful fallbacks
 

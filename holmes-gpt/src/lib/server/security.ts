@@ -77,6 +77,21 @@ export const limits = {
   maxMessageLength: 1000,
 } as const;
 
+/** A positive whole number from the environment, or the default. */
+export function limitFromEnv(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
+/* Ceilings for all visitors together. The limits above are per address, so many
+   addresses at once could otherwise spend without end. Held in memory: a restart
+   clears them, and the API key's own spend limit is the hard stop. */
+export const siteLimits = {
+  requestsPerDay: limitFromEnv("SITE_REQUESTS_PER_DAY", 1_000),
+  tokensPerDay: limitFromEnv("SITE_TOKENS_PER_DAY", 2_000_000),
+};
+export const SITE = "site";
+
 const DAY = 24 * 3600 * 1000;
 
 export const chatBurstLimiter = new WindowLimiter(
@@ -88,6 +103,11 @@ export const dailyRequestLimiter = new WindowLimiter(
   limits.requestsPerDay,
 );
 export const dailyTokenLimiter = new WindowLimiter(DAY, limits.tokensPerDay);
+export const siteRequestLimiter = new WindowLimiter(
+  DAY,
+  siteLimits.requestsPerDay,
+);
+export const siteTokenLimiter = new WindowLimiter(DAY, siteLimits.tokensPerDay);
 export const emailLimiter = new WindowLimiter(60 * 60 * 1000, 10);
 export const loginLimiter = new WindowLimiter(10 * 60 * 1000, 5);
 

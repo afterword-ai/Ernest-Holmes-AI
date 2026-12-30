@@ -3,21 +3,28 @@
 `https://staging.ernestholmes.us`, on kamatera1, behind a password. Changes are
 checked here before anything goes to live.
 
-> **Status: drafted, not installed.** Nothing below has been run on the server.
-> Remove this note once the setup is done.
+> **Status: installed and running**, since 2026-12-29. The one-time setup below
+> has been done on kamatera1; it is kept as a record of how staging was built
+> and as the recipe for rebuilding it. Do not run it again on this host without
+> reading the warning on that section — some of its steps overwrite what is
+> already there.
+>
+> Certbot rewrote `/etc/nginx/sites-available/staging.ernestholmes.us.conf` on
+> the server when it issued the certificate, so the copy in this repository is
+> no longer what the host runs. Do not copy it over the server's file.
 
 ## What is separate from live
 
-| | Live | Staging |
-|---|---|---|
-| Address | `ernestholmes.us` | `staging.ernestholmes.us` |
-| Compose file | `docker-compose.yml` | `docker-compose.staging.yml` |
+|                  | Live                       | Staging                           |
+| ---------------- | -------------------------- | --------------------------------- |
+| Address          | `ernestholmes.us`          | `staging.ernestholmes.us`         |
+| Compose file     | `docker-compose.yml`       | `docker-compose.staging.yml`      |
 | Server directory | `/srv/projects/holmes-gpt` | `/srv/projects/afterword-staging` |
-| Container | `holmes-gpt` | `afterword-staging` |
-| Port (loopback) | 5544 | 5545 |
-| Database volume | `holmes-gpt-data` | `afterword-staging-data` |
-| Image tag | `latest` | `staging-<sha>` |
-| Teacher indexes | its own `packs/` | its own `packs/` |
+| Container        | `holmes-gpt`               | `afterword-staging`               |
+| Port (loopback)  | 5544                       | 5545                              |
+| Database volume  | `holmes-gpt-data`          | `afterword-staging-data`          |
+| Image tag        | `latest`                   | `staging-<sha>`                   |
+| Teacher indexes  | its own `packs/`           | its own `packs/`                  |
 
 Nothing in this setup writes to live's directory.
 
@@ -34,6 +41,11 @@ The branch must contain `docker-compose.staging.yml` and the workflow, so merge
 `main` into an older branch first.
 
 ## One-time setup
+
+**Already done on kamatera1 (2026-12-29). Do not re-run these on this host.**
+Kept for the record and for rebuilding staging elsewhere. Step 4 truncates the
+files it creates, and step 5 as written erases the site password. To change a
+secret on the running host, see "Changing a secret" below.
 
 In this order. Server commands run on kamatera1 as root.
 
@@ -71,7 +83,8 @@ install -m 0400 -o 1001 -g root /dev/null /srv/projects/afterword-staging/secret
 nano /srv/projects/afterword-staging/secrets/anthropic_api_key  # the key, one line
 ```
 
-**5. Site password.** Prompts for it.
+**5. Site password.** Prompts for it. The `-c` creates the file and discards
+any password already in it, so it belongs only to a first install.
 
 ```sh
 htpasswd -B -c /etc/nginx/.htpasswd-afterword-staging afterword
@@ -95,6 +108,22 @@ reload nothing.
 **7. Proxy.** Turn the Cloudflare record to "Proxied", to match live.
 
 **8. First deploy**, with the command above.
+
+## Changing a secret
+
+On a host where staging already runs. None of these are in the repository, and
+none can be read back.
+
+```sh
+# Site password. No -c, so the file and its single afterword user are kept.
+ssh kamatera1 'htpasswd -B /etc/nginx/.htpasswd-afterword-staging afterword'
+```
+
+nginx reads that file per request, so no reload is needed.
+
+`ADMIN_PASSWORD` lives in `/srv/projects/afterword-staging/.env` and the
+Anthropic key in `secrets/anthropic_api_key`; edit either, then restart with
+`docker restart afterword-staging`.
 
 ## Memory
 

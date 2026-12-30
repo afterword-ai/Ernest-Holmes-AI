@@ -1,7 +1,7 @@
 name: Deploy to Staging
 
-# Puts any branch on staging.ernestholmes.us. Never touches live: it pushes only
-# a staging-<sha> tag, and deploys a separate compose project.
+# Puts any branch on staging.ernestholmes.us. Never touches live: it builds its
+# own staging-only image tag and deploys a separate compose project.
 #
 #   gh workflow run deploy-staging.yml --ref <branch>
 
@@ -14,12 +14,16 @@ concurrency:
 permissions:
   contents: read
 
+# Everything runs on kamatera1's own runner. The image is built straight into
+# that host's Docker daemon under a staging-<sha> tag and never leaves it, so
+# staging no longer waits on GitHub's hosted machines or on ghcr. Live is
+# unaffected: it has its own workflow and its own `latest` tag on ghcr.
 env:
-  STAGING_IMAGE: ghcr.io/afterword-ai/afterword:staging-${{ github.sha }}
+  STAGING_IMAGE: afterword-staging:${{ github.sha }}
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamatera1, holmes-gpt]
     defaults:
       run:
         working-directory: holmes-gpt
@@ -37,34 +41,28 @@ jobs:
 
   build:
     needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+    runs-on: [self-hosted, kamatera1, holmes-gpt]
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v5
-        with:
-          context: holmes-gpt
-          file: holmes-gpt/Dockerfile
-          platforms: linux/amd64
-          push: true
-          tags: ${{ env.STAGING_IMAGE }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+
+      # The host has no buildx, and needs none: the runner is amd64 and so is
+      # the target. The daemon's own layer cache does the work the GitHub
+      # cache used to, and it survives between runs because it is the same
+      # daemon every time. One CPU of the two is left for live, which is
+      # serving the public site while this builds.
+      - name: Build the image
+        run: |
+          docker build \
+            --cpuset-cpus 0 \
+            --file holmes-gpt/Dockerfile \
+            --tag "$STAGING_IMAGE" \
+            holmes-gpt
 
   deploy:
     needs: build
     runs-on: [self-hosted, kamatera1, holmes-gpt]
     permissions:
       contents: read
-      packages: read
     steps:
       - uses: actions/checkout@v4
 
@@ -77,23 +75,12 @@ jobs:
             sha256sum "$file"
           done
 
-      # The sign-in goes to a throwaway config, so it neither replaces nor
-      # outlives whatever registry login the host already has.
-      - name: Pull and start
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
+      # No pull and no registry sign-in: the build step above put the image
+      # in this host's daemon a moment ago.
+      - name: Start
         run: |
-          DOCKER_CONFIG="$(mktemp -d)"
-          export DOCKER_CONFIG
-          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          compose() {
-            docker compose -f holmes-gpt/docker-compose.staging.yml \
-              --project-directory /srv/projects/afterword-staging "$@"
-          }
-          compose pull
-          compose up -d
+          docker compose -f holmes-gpt/docker-compose.staging.yml \
+            --project-directory /srv/projects/afterword-staging up -d
 
       - name: Verify staging is serving this build
         run: |
@@ -106,3 +93,12 @@ jobs:
 
       - name: Verify live is still up
         run: curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:5544/api/health
+
+      # The images are only ever built here, so nothing else deletes them.
+      # The running one is kept by Docker whatever this asks for.
+      - name: Keep the old staging images from filling the disk
+        if: always()
+        run: |
+          docker image ls 'afterword-staging' --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' \
+            | sort -rk2 | tail -n +4 | cut -d' ' -f1 \
+            | xargs -r docker image rm 2>/dev/null || true

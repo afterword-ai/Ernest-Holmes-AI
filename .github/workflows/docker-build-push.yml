@@ -79,9 +79,25 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: [self-hosted, kamatera1, holmes-gpt]
+    permissions:
+      contents: read
+      packages: read
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # The image was public under the old netdevs-net owner, so the pull below
+      # worked unauthenticated and this job needed no credentials. The afterword
+      # package is private, so an anonymous pull now fails with
+      # `Head ".../afterword/manifests/latest": unauthorized`. Log in with the
+      # job's own GITHUB_TOKEN rather than storing a PAT on the server.
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # The host no longer runs swarm (`docker info` reports Swarm: inactive), so
       # the previous `docker service update --force` could not succeed and this job
@@ -115,3 +131,9 @@ jobs:
           curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:5544/api/quotes?limit=1
           $compose ps
           echo "origin responded"
+
+      # This runner is long-lived and shared, so the registry credential must not
+      # outlive the job. `always()` so a failed deploy does not leave it behind.
+      - name: Log out of Container Registry
+        if: always()
+        run: docker logout ${{ env.REGISTRY }}

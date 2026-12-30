@@ -199,7 +199,246 @@ def build_hopkins():
     return records, None
 
 
-BUILDERS = {"holmes": build_holmes, "hopkins": build_hopkins}
+# ---------------------------------------------------------------- emerson
+#
+# His volumes come from Project Gutenberg, which keeps the chapter structure
+# but not the printed page numbers. So a citation names the work and the essay
+# ("Self-Reliance", in Essays: First Series) and no page. An absent page is
+# honest; a guessed one would not be.
+
+# A chapter mark: "IV.", "CHAPTER I.", "CHAPTER III.--LAND.", "I. USES OF GREAT MEN."
+EM_CHAPTER = re.compile(
+    r"^(?:CHAPTER\s+)?(?P<num>[IVXLC]{1,6})\.?(?:\s*[-—]{1,2}\s*(?P<title>.+?))?\.?$"
+)
+
+# A heading: a short line in capitals, as these scans set essay titles.
+EM_HEADING = re.compile(r"^[A-Z][A-Z0-9 .,:;'’?!()&—-]{2,58}$")
+
+# Capitalised lines that are not essay titles. Front matter and apparatus.
+EM_NOT_A_TITLE = {
+    "CONTENTS", "CONTENTS.", "INDEX", "APPENDIX", "NOTES", "PREFACE",
+    "BOSTON", "BOSTON:", "BY", "THE", "SEVEN LECTURES", "RALPH WALDO EMERSON",
+    "R. W. EMERSON", "R. W. EMERSON.",
+}
+
+# Front matter that survives into the body of a few scans: imprint and
+# copyright lines. Long enough to pass the word filter, never Emerson's.
+EM_FRONT_MATTER = re.compile(
+    r"entered according to act of congress"
+    r"|clerk'?’?s office of the district court"
+    r"|james r\. osgood"
+    r"|ticknor\s*&\s*fields"
+    r"|all rights reserved"
+    r"|university press"
+    r"|printed by",
+    re.I,
+)
+
+
+def _em_titlecase(raw: str) -> str:
+    """ESSAYS, FIRST SERIES -> Essays, First Series. Keep roman numerals."""
+    small = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or",
+             "the", "to", "with"}
+    raw = raw.strip().strip(".")
+    # "I. Uses of Great Men" and "II. Plato; or, the Philosopher": the numeral
+    # is the chapter, not part of the title.
+    raw = re.sub(r"^[IVXLC]{1,6}\.\s+", "", raw, flags=re.I)
+    words = raw.lower().split()
+    out = []
+    for i, w in enumerate(words):
+        if i and w in small:
+            out.append(w)
+        else:
+            # Case each part of a hyphenated word: self-reliance -> Self-Reliance
+            out.append("-".join(x[:1].upper() + x[1:] for x in w.split("-")))
+    return " ".join(out)
+
+
+def emerson_passages(text, work, year, prefix, verse_book=False):
+    """Passages from one Emerson volume.
+
+    verse_book is set for the two books of verse, where every line of the body
+    is poetry. The run analysis below reads an essay, where verse is the
+    exception; in a book of poems it misses the couplets, which are too short
+    to analyse, and the long-lined pieces such as "Nature" and the Persian
+    translations, whose lines run past the length prose wraps at. Flattening
+    those into a paragraph is the very thing this is here to prevent.
+    """
+    lines = [l.rstrip() for l in text.splitlines()]
+    stripped = [l.strip() for l in lines]
+    # Emerson sets an epigraph poem under most essay titles. Run together into
+    # a paragraph it reads as prose, and the model would quote it as a
+    # sentence he wrote. Verse is indented in these scans and prose is not, so
+    # the indent is what tells them apart.
+    verse = [bool(s) and verse_book for s in stripped]
+    i = 0
+    while i < len(lines) and not verse_book:
+        if not stripped[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(lines) and stripped[j]:
+            j += 1
+        run = stripped[i:j]
+        # Prose in these scans wraps near 70 columns and runs on past the line
+        # end; verse is short, and nearly every line opens with a capital. The
+        # run is not capped: in the books of verse a poem can stand unbroken
+        # for a hundred lines, and the short lines opening in capitals already
+        # tell it from a prose paragraph.
+        if len(run) >= 3:
+            mean = sum(len(x) for x in run) / len(run)
+            caps = sum(1 for x in run if x[:1].isupper()) / len(run)
+            indented = sum(1 for x in lines[i:j] if x[:1] == " ") / len(run)
+            if mean < 55 and caps >= 0.7:
+                for k in range(i, j):
+                    verse[k] = True
+            elif indented >= 0.9 and mean < 70:
+                for k in range(i, j):
+                    verse[k] = True
+        i = j
+
+    marks = sum(1 for l in stripped if EM_CHAPTER.fullmatch(l) and len(l) < 60)
+    # With chapter marks, the body starts at the first one; everything above it
+    # is the title page and the contents.
+    gated = marks >= 3
+
+    section = None
+    started = not gated
+    buf: list[str] = []
+    vbuf: list[str] = []
+    out = []
+
+    def emit(text, form):
+        out.append({
+            "id": f"{prefix}-{len(out):05d}",
+            "work": work,
+            "year": year,
+            "section": section,
+            "page": None,
+            "attribution": "signed",
+            "form": form,
+            "text": text,
+        })
+
+    def flush():
+        nonlocal buf
+        if not buf:
+            return
+        body = " ".join(buf).strip()
+        buf = []
+        if len(body.split()) < 12:
+            return
+        if EM_FRONT_MATTER.search(body):
+            return
+        emit(body, "prose")
+
+    def flush_verse():
+        """One poem, or one run of it, with its line breaks intact.
+
+        Joined into a paragraph it would read as a sentence Emerson never
+        wrote, so the lines are kept and the record says it is verse.
+        """
+        nonlocal vbuf
+        if not vbuf:
+            return
+        lines = vbuf
+        vbuf = []
+        if len(lines) < 2:
+            return  # a single stray line is not a poem
+        body = "\n".join(lines).strip()
+        if len(body.split()) < 12:
+            return
+        emit(body, "verse")
+
+    for idx, line in enumerate(stripped):
+        if not line:
+            # In a book of verse a blank line is the stanza break, and the
+            # stanza is the unit worth quoting: May-Day runs to five hundred
+            # lines, which is a chapter, not a quotation.
+            if verse_book:
+                flush_verse()
+            continue
+
+        m = EM_CHAPTER.fullmatch(line)
+        if m and len(line) < 60:
+            flush_verse()
+            flush()
+            started = True
+            if m.group("title"):
+                section = _em_titlecase(m.group("title"))
+            continue
+
+        if (
+            EM_HEADING.fullmatch(line)
+            and line.upper() not in EM_NOT_A_TITLE
+            and not line.endswith(",")  # a salutation, not a title
+        ):
+            title = _em_titlecase(line)
+            # The title is set again under the epigraph; don't treat the
+            # repeat as a new section.
+            if title != section:
+                flush_verse()
+                flush()
+                section = title
+                started = True
+            continue
+
+        if not started:
+            continue
+
+        if verse[idx]:
+            flush()  # a poem never runs on into the prose around it
+            vbuf.append(line)
+            continue
+
+        flush_verse()
+        buf.append(line)
+        if len(" ".join(buf).split()) >= TARGET_WORDS:
+            joined = " ".join(buf)
+            parts = SENT_END.split(joined)
+            if len(parts) > 1:
+                buf = parts[:-1]
+                flush()
+                buf = [parts[-1]]
+            else:
+                flush()
+    flush_verse()
+    flush()
+    return out
+
+
+# The two books of verse, where the whole body is poetry.
+EM_VERSE_BOOKS = {"poems-1847", "may-day-and-other-pieces-1867"}
+
+
+def build_emerson():
+    """Build from the research repository's cleaned volumes and manifest."""
+    root = Path(
+        os.environ.get(
+            "EMERSON_CORPUS",
+            Path.home()
+            / "Sites/new-thought-research/people/ralph-waldo-emerson/sources",
+        )
+    ).expanduser()
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
+    records = []
+    for work in manifest["works"]:
+        text = (root / work["clean"]).read_text(encoding="utf8", errors="replace")
+        records += emerson_passages(
+            text,
+            work=work["title"],
+            year=work["year"],
+            prefix=work["slug"],
+            verse_book=work["slug"] in EM_VERSE_BOOKS,
+        )
+    return records, manifest.get("total_words")
+
+
+BUILDERS = {
+    "holmes": build_holmes,
+    "hopkins": build_hopkins,
+    "emerson": build_emerson,
+}
 
 
 def main():
@@ -217,7 +456,10 @@ def main():
     signed = sum(1 for r in records if r["attribution"] == "signed")
     cited = sum(1 for r in records if r.get("page"))
     words = sum(len(r["text"].split()) for r in records)
+    verse = sum(1 for r in records if r.get("form") == "verse")
     print(f"{pack}: {len(records)} passages, {signed} signed, {cited} with a page")
+    if verse:
+        print(f"       {verse} of them verse, line breaks kept")
     print(f"       {words:,} words indexed" + (f" of {total_words:,} in the corpus" if total_words else ""))
     print(f"       -> {dest}")
 

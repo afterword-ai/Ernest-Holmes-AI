@@ -51,3 +51,9 @@ secrets/
 # scripts/sync-packs.sh fills this from a local checkout; production gets it at
 # deploy. See docs/PACKS.md.
 /packs/*/passages.jsonl
+
+# The pre-runtime-loading layout kept the indexes beside each pack's source.
+# Stray copies still sit there in older checkouts, and only the path above was
+# ignored, so `git add -A` would happily commit a corpus back into a public
+# repository. Ignore both.
+src/lib/server/packs/*/passages.jsonl

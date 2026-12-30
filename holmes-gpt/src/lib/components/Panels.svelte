@@ -1,11 +1,17 @@
 <script lang="ts">
   import { ui } from "$lib/state/ui.svelte";
+  import { teachers } from "$lib/state/teachers.svelte";
   import AdminMenu from "./AdminMenu.svelte";
   import Dialog from "./Dialog.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
   import QuotesPanel from "./QuotesPanel.svelte";
   import SharePanel from "./SharePanel.svelte";
   import TreatmentPanel from "./TreatmentPanel.svelte";
+
+  // These two panels speak for whoever is answering, so they are named for
+  // them. "Reflections in his tradition" was written when there was only one
+  // teacher and read as Ernest Holmes whoever you had picked.
+  const teacher = $derived(teachers.current?.name);
 </script>
 
 <svelte:window
@@ -39,7 +45,7 @@
 
 <Dialog
   open={ui.panel === "quotes"}
-  title="Reflections in his tradition"
+  title={teacher ? `Reflections in the tradition of ${teacher}` : "Reflections"}
   onclose={() => ui.panel === "quotes" && ui.close()}
 >
   <QuotesPanel />
@@ -48,7 +54,9 @@
 <Dialog
   open={ui.panel === "treatment"}
   title="Mind treatment"
-  description="A five-part spiritual treatment in the Science of Mind form"
+  description={teacher
+    ? `A five-part treatment in the form ${teacher} taught`
+    : "A five-part spiritual treatment"}
   size="lg"
   onclose={() => ui.panel === "treatment" && ui.close()}
 >

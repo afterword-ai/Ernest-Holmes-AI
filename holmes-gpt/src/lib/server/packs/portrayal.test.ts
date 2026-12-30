@@ -7,7 +7,8 @@ describe("portrayal rules", () => {
   const rules = portrayalRules("Ernest Holmes");
 
   it("keeps quotation honest", () => {
-    expect(rules).toContain("Quote only from passages supplied to you as quotable");
+    expect(rules).toContain("only by their marker, such as [[Q1]]");
+    expect(rules).toContain("Never type a quotation yourself");
     expect(rules).toContain("no book, page or year attached to it");
   });
 

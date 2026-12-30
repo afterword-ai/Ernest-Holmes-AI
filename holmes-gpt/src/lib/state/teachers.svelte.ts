@@ -12,6 +12,15 @@ export interface Teacher {
   /** Passages of their own writing that can be quoted and cited. */
   passages: number;
   suggestions: string[];
+  /** What this teacher offers besides conversation. See /api/teachers. */
+  offers?: TeacherOffers;
+}
+
+export interface TeacherOffers {
+  /** Their own treatment form, written and reviewed for their pack. */
+  treatment: boolean;
+  /** The authored Science of Mind library: reflections and templates. */
+  library: boolean;
 }
 
 /**
@@ -29,6 +38,17 @@ class Teachers {
 
   get current(): Teacher | undefined {
     return this.list.find((t) => t.id === this.selected);
+  }
+
+  /**
+   * What the selected teacher offers.
+   *
+   * Closed until the list loads, so a destination never flashes up for a
+   * teacher who does not offer it. History is not here: your own saved
+   * questions belong to you, not to whoever is answering.
+   */
+  get offers(): TeacherOffers {
+    return this.current?.offers ?? { treatment: false, library: false };
   }
 
   async load() {

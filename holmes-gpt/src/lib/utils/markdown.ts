@@ -29,6 +29,9 @@ function inline(escaped: string): string {
 const BULLET = /^\s*[•\-*]\s+(.*)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,4}\s+(.*)$/;
+const QUOTE = /^\s*>\s?(.*)$/;
+/** The last line of a quote block when it is a citation: "(Work (1926), p. 3)". */
+const CITATION = /^\((.+)\)$/;
 
 type ListKind = "ul" | "ol";
 
@@ -51,8 +54,47 @@ export function renderMarkdown(source: string): string {
     }
   };
 
+  // Consecutive "> " lines become one blockquote. The server writes cited
+  // passages this way (see server/packs/quotes.ts), citation on the last line.
+  // A quoted line that ended in two spaces is a hard break: the line belongs
+  // with the next one inside a single paragraph. That is how verse keeps its
+  // shape — a poem split into one paragraph per line reads as a list, and a
+  // poem joined into one line reads as a sentence the teacher never wrote.
+  let quote: { text: string; brk: boolean }[] = [];
+  const closeQuote = () => {
+    if (quote.length === 0) return;
+    const last = CITATION.exec(quote[quote.length - 1].text);
+    const body = last ? quote.slice(0, -1) : quote;
+    const footer = last
+      ? `<footer><cite>${inline(escapeHtml(last[1]))}</cite></footer>`
+      : "";
+
+    const paras: string[] = [];
+    let run: string[] = [];
+    for (const line of body) {
+      run.push(escapeHtml(line.text));
+      if (!line.brk) {
+        paras.push(`<p>${run.join("<br>")}</p>`);
+        run = [];
+      }
+    }
+    if (run.length) paras.push(`<p>${run.join("<br>")}</p>`);
+
+    out.push(`<blockquote>${paras.join("")}${footer}</blockquote>`);
+    quote = [];
+  };
+
   for (const raw of source.replace(/\r\n?/g, "\n").split("\n")) {
     const line = raw.trimEnd();
+    const quoted = QUOTE.exec(line);
+    if (quoted) {
+      closeList();
+      // Read the break off the untrimmed line: `line` has lost the spaces.
+      const brk = /\S {2,}$/.test(raw);
+      if (quoted[1].trim()) quote.push({ text: quoted[1].trim(), brk });
+      continue;
+    }
+    closeQuote();
     if (!line.trim()) {
       closeList();
       continue;
@@ -83,6 +125,7 @@ export function renderMarkdown(source: string): string {
     out.push(`<p>${inline(escapeHtml(line))}</p>`);
   }
 
+  closeQuote();
   closeList();
   return out.join("");
 }

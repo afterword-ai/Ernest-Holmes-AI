@@ -1,7 +1,7 @@
 # Multi-stage build for HolmesGPT
 # SvelteKit 3 requires Node >=22.17 and cookie 2 requires >=22. On Node 20 the
 # build dies with "Promise.withResolvers is not a function".
-FROM node:22-alpine AS base
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 
 # Install dependencies only when needed
 FROM base AS deps

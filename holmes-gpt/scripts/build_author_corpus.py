@@ -150,6 +150,44 @@ AUTHORS = {
                 "start_at": "NATURAL HISTORY OF INTELLECT.", "start_occurrence": 1,
                 "drop_footnotes": True,
             },
+            # The two books of verse. Gutenberg has no 1847 printing of Poems;
+            # #12843 is the Household Edition, whose first section is that book,
+            # in Emerson's own later readings, with a few pieces Cabot restored.
+            # Only that section is kept: the editors' preface and biographical
+            # sketch come before it, and after it come May-Day (taken from its
+            # own 1867 edition below, so it is not read twice), the Appendix of
+            # fragments Emerson withheld, and the indexes.
+            {
+                "slug": "poems-1847", "title": "Poems", "year": 1847,
+                "gutenberg_id": 12843, "file": "12843-0.txt",
+                "must_match": ["ralph waldo emerson", "the rhodora", "the snow-storm",
+                               "threnody", "concord hymn"],
+                "must_not_match": ["household edition", "biographical sketch",
+                                   "index of first lines", "ellen louisa tucker"],
+                # Two poems in this section are not his: "Lines" and "The
+                # Violet", both by Ellen Louisa Tucker, his first wife, which he
+                # printed under her name. The span that holds them is cut. The
+                # last span ends on the part number that heads May-Day, not on
+                # its title, so the trailing "II" does not fall inside the book.
+                "segments": [["POEMS", 3, "LINES", 2],
+                             ["THE AMULET", 2, "II", 1]],
+            },
+            {
+                # Emerson's own 1867 volume (George Routledge and Sons). One poem
+                # in it is not his: "The Last Farewell", written by his brother
+                # Edward Bliss Emerson, which he printed with an attribution. A
+                # corpus of Emerson's words must not carry it, so the span that
+                # holds it is cut and the volume is kept in two pieces.
+                "slug": "may-day-and-other-pieces-1867",
+                "title": "May-Day and Other Pieces", "year": 1867,
+                "gutenberg_id": 15963, "file": "15963.txt",
+                "must_match": ["ralph waldo emerson", "may-day", "the adirondacs",
+                               "brahma", "terminus"],
+                "must_not_match": ["edward bliss emerson",
+                                   "sailing out of boston harbour"],
+                "segments": [["MAY-DAY.", 2, "THE LAST FAREWELL.", 1],
+                             ["IN MEMORIAM.", 1, None, 1]],
+            },
         ],
     },
     "troward": {
@@ -435,10 +473,12 @@ def is_head(words: str, heads: set[str]) -> bool:
 def keep_segments(lines: list[str], segments: list[list]) -> list[str]:
     """Keep only the listed spans: [start_line, start_occ, end_line, end_occ].
     The start line is kept, the end line is not. Used to take one author's
-    chapters out of an edited volume."""
+    chapters out of an edited volume. A null end line runs to the end of the
+    body, for a span that reaches the last page with no heading after it."""
     out = []
     for s_mark, s_n, e_mark, e_n in segments:
-        a, b = nth_line(lines, s_mark, s_n), nth_line(lines, e_mark, e_n)
+        a = nth_line(lines, s_mark, s_n)
+        b = len(lines) if e_mark is None else nth_line(lines, e_mark, e_n)
         if b <= a:
             raise ValueError(f"segment {s_mark!r} -> {e_mark!r} is empty or reversed")
         out += lines[a:b] + [""]

@@ -2,14 +2,10 @@
   import TeacherPicker from "$lib/components/TeacherPicker.svelte";
   import { teachers } from "$lib/state/teachers.svelte";
   import { onMount } from "svelte";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Quote from "@lucide/svelte/icons/quote";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import Composer from "$lib/components/Composer.svelte";
+  import Destinations from "$lib/components/Destinations.svelte";
   import Thread from "$lib/components/Thread.svelte";
   import { chat } from "$lib/state/chat.svelte";
-  import { history } from "$lib/state/history.svelte";
-  import { ui } from "$lib/state/ui.svelte";
 
   // The opening questions belong to whoever is answering. Until the list loads,
   // fall back to the default teacher's, which the server also defaults to.
@@ -52,10 +48,10 @@
 <div class="flex h-[calc(100svh-var(--header-h))] min-h-0 flex-col md:h-[calc(100dvh-var(--header-h))]">
   {#if chat.empty}
     <div class="min-h-0 flex-1 overflow-y-auto">
-      <div class="mx-auto flex min-h-full w-full max-w-7xl flex-col justify-center gap-8 px-4 py-10 sm:px-8 lg:px-12">
+      <div class="mx-auto flex min-h-full w-full max-w-7xl flex-col justify-center gap-8 px-4 pt-10 pb-[calc(2.5rem+20svh)] sm:px-8 lg:px-12">
         <div class="rise text-center">
           <p class="eyebrow mb-4">{greeting}</p>
-          <h1 class="text-display font-medium text-balance">What is on your heart today?</h1>
+          <h1 class="text-display font-medium text-balance">Sit down with a great teacher. Ask anything.</h1>
         </div>
 
         <div class="rise mx-auto w-full max-w-2xl" style="animation-delay: 80ms">
@@ -84,21 +80,9 @@
         <!-- The three destinations, as a quiet row. They were three large cards
              here and three chips inside the composer, which said everything
              twice and made the first screen loud. -->
-        <nav
-          class="rise flex flex-wrap items-center justify-center gap-1"
-          aria-label="Elsewhere in Afterword"
-          style="animation-delay: 200ms"
-        >
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("history")}>
-            <BookOpen size={15} /> History{#if history.count > 0}<span class="text-ink-3">&nbsp;({history.count})</span>{/if}
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("quotes")}>
-            <Quote size={15} /> Reflections
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("treatment")}>
-            <Sparkles size={15} /> Treatment
-          </button>
-        </nav>
+        <div class="rise" style="animation-delay: 200ms">
+          <Destinations />
+        </div>
       </div>
     </div>
   {:else}
@@ -114,17 +98,7 @@
           onstop={() => chat.stop()}
         />
         <!-- The destinations follow the composer here too, since they left it. -->
-        <nav class="mt-1 flex flex-wrap items-center justify-center gap-1" aria-label="Elsewhere in Afterword">
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("history")}>
-            <BookOpen size={15} /> History{#if history.count > 0}<span class="text-ink-3">&nbsp;({history.count})</span>{/if}
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("quotes")}>
-            <Quote size={15} /> Reflections
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick={() => ui.open("treatment")}>
-            <Sparkles size={15} /> Treatment
-          </button>
-        </nav>
+        <Destinations class="mt-1" />
         <p class="mt-1 text-center text-[0.8125rem] leading-snug font-medium text-ink-2 sm:text-sm">
           Afterword can make mistakes and is not a substitute for medical or mental-health care.
         </p>

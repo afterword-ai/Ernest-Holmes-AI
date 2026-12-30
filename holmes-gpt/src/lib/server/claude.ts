@@ -5,11 +5,16 @@ import { readFileSync } from "node:fs";
 // the container (or read from the mounted secret above), so it has to come
 // from process.env, which is what the dynamic module wrapped anyway.
 import type { ResponseStyle } from "$lib/types/chat";
-import { relevantQuotes } from "./knowledge";
+import { hasAuthoredLibrary, relevantQuotes } from "./knowledge";
 import { defaultPack, getPack, isServable } from "./packs";
 import { CRISIS_NOTE, detectCrisis, portrayalRules } from "./packs/portrayal";
-import { promptBlock } from "./packs/passages";
-import { SECURITY_BOUNDARY, STYLE_RULES, TREATMENT_PROMPT } from "./prompts";
+import {
+  expandMarkers,
+  expandStream,
+  retrieve,
+  type QuoteRefs,
+} from "./packs/quotes";
+import { SECURITY_BOUNDARY, STYLE_RULES } from "./prompts";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 
@@ -318,11 +323,12 @@ export async function streamChat(
 
   // The paraphrase bank is written in Ernest Holmes' idiom and is his alone.
   // Handing it to another teacher's portrayal would put his turns of phrase in
-  // her mouth, so only his pack sees it.
-  const quotes = pack.id !== "holmes" ? [] : relevantQuotes(
-    question,
-    int("ANTHROPIC_MAX_QUOTES", 1, 2),
-  ).map((q) => (q.length > 220 ? `${q.slice(0, 219)}…` : q));
+  // their mouth, so only the pack that owns it sees it.
+  const quotes = hasAuthoredLibrary(pack.id)
+    ? relevantQuotes(question, int("ANTHROPIC_MAX_QUOTES", 1, 2)).map((q) =>
+        q.length > 220 ? `${q.slice(0, 219)}…` : q,
+      )
+    : [];
 
   // These lines are authored paraphrase in Holmes' idiom, not verbatim
   // quotation (see src/lib/server/knowledge.ts). Labelling them "QUOTES" in the
@@ -347,27 +353,71 @@ export async function streamChat(
 
   // The teacher's own words, retrieved for this question. Goes in the dynamic
   // block rather than the cached one: it changes every turn.
-  const passages = promptBlock(pack.id, question);
+  const { block: passages, refs } = retrieve(pack.id, question);
 
   const system = buildSystem(
     `${personaPrompt(pack, style)}\n\n${portrayalRules(pack.name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
     dynamic + passages + crisis,
   );
 
-  return open(
+  const reply = await open(
     system,
     [...history, { role: "user", content: question }],
     int("ANTHROPIC_MAX_TOKENS", 700, 4000),
     signal,
   );
+  // Always wrapped, even with nothing retrieved: the wrapper is also what stops
+  // a model-typed "> " line from rendering as a verified quote.
+  return withQuotes(reply, refs);
 }
 
+/**
+ * Swaps [[Qn]] markers for the stored passages, in the stream and in the final
+ * text alike, so what is shown and what is saved to history match.
+ */
+export async function withQuotes(
+  reply: ReplyStream,
+  refs: QuoteRefs,
+): Promise<ReplyStream> {
+  async function* all() {
+    yield reply.first;
+    yield* reply.rest;
+  }
+  const expanded = expandStream(all(), refs);
+  const head = await expanded.next();
+  const done = reply.done.then((d) => ({
+    ...d,
+    text: expandMarkers(d.text, refs),
+  }));
+  // Same guard as open(): a visitor who closes the tab aborts the stream, and
+  // an unawaited rejection here would take the whole server down.
+  done.catch(() => {});
+  return { first: head.done ? "" : head.value, rest: expanded, done };
+}
+
+/**
+ * Compose a treatment in the chosen teacher's own form.
+ *
+ * This used to read `defaultPack()` twice and ignore the picker, so every
+ * teacher's treatment came out in Ernest Holmes' Science of Mind form under
+ * her own name — including Mary Baker Eddy, whose tradition rejects that form.
+ * The caller must pass a pack whose portrayal includes a treatment; the old
+ * `?? TREATMENT_PROMPT` fallback is gone, because falling back is precisely
+ * what went wrong.
+ */
 export async function streamTreatment(
   intention: string,
+  packId?: string,
   signal?: AbortSignal,
 ): Promise<ReplyStream> {
+  const pack = resolvePack(packId);
+  const treatment = pack.persona.treatment;
+  if (!treatment) {
+    throw new Error(`${pack.name} offers no treatment form.`);
+  }
+
   const system = buildSystem(
-    `${defaultPack().persona.treatment ?? TREATMENT_PROMPT}\n\n${portrayalRules(defaultPack().name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
+    `${treatment}\n\n${portrayalRules(pack.name)}\n\n${STYLE_RULES}\n\n${SECURITY_BOUNDARY}`,
     detectCrisis(intention) ? CRISIS_NOTE : "",
   );
   return open(

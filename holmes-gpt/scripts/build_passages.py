@@ -461,10 +461,153 @@ def build_emerson():
     return records, manifest.get("total_words")
 
 
+# ---------------------------------------------------------------------------
+# Troward
+#
+# Six volumes, five of them Gutenberg transcriptions and one Internet Archive
+# OCR. None carries usable page numbers: the cleaning took the running heads
+# out, and the handful that survived sit in a single chapter of one book. Five
+# stray "Forgiveness 271" lines would stamp page 271 onto every passage after
+# them, and a citation that is wrong is worse than one that is absent, so these
+# are indexed as unpaginated and cited by work and chapter.
+
+# A chapter head: its own line, at the left margin, with no lowercase in it.
+TR_HEADING = re.compile(r"^[^a-z]*[A-Z][^a-z]*$")
+# "CHAPTER I" and a bare "III." are the number; the title is on a later line.
+TR_CHAPTER_NUMBER = re.compile(r"^(CHAPTER\s+)?[IVXLC]+\.?$", re.I)
+# Apparatus, not a chapter of his.
+TR_NOT_A_TITLE = re.compile(r"^(CONTENTS|INDEX|APPENDIX|NOTES)\b", re.I)
+
+
+ROMAN = re.compile(r"^[IVXLC]+$", re.I)
+
+
+def _tr_titlecase(raw: str) -> str:
+    """THE WORSHIP OF ISHI -> The Worship of Ishi. Roman numerals stay upper."""
+    small = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or",
+             "the", "to", "with", "upon", "is"}
+    words = raw.strip().strip(".").split()
+    out = []
+    for i, w in enumerate(words):
+        bare = w.strip('."\'')
+        if ROMAN.match(bare) or bare in {"I", "A"}:
+            out.append(w.upper())
+        elif i and w.lower() in small:
+            out.append(w.lower())
+        else:
+            out.append("-".join(
+                x[:1].upper() + x[1:].lower() for x in w.lower().split("-")
+            ))
+    return " ".join(out)
+
+
+# The one Internet Archive scan in this corpus. Its chapter numbers come
+# through the OCR unreliably — the eleventh chapter's running head reads "XL" —
+# and half of them are lost where the head breaks across lines. The titles are
+# clean and all distinct, so that book is cited by title alone.
+TR_UNRELIABLE_NUMBERS = {"bible-mystery-and-bible-meaning-1913"}
+
+
+def troward_passages(text, work, year, prefix):
+    """Passages from one Troward volume, with the chapter above each one.
+
+    Indented lines are dropped. At the left margin these scans carry his prose;
+    what is indented is a contents entry, a footnote, or verse he is quoting —
+    Tennyson in The Law and the Word, Milton in The Hidden Power, Whitman under
+    the title of The Creative Process. Run together into a paragraph those read
+    as sentences of his, and the model would quote them as his. Dropping them
+    costs a few display lines of his own and keeps another writer's words from
+    being indexed as Troward's.
+    """
+    section = None
+    pending_number = None
+    buf: list[str] = []
+    out = []
+
+    def flush():
+        nonlocal buf
+        if not buf:
+            return
+        body = " ".join(buf).strip()
+        buf = []
+        if len(body.split()) < 12:
+            return
+        out.append({
+            "id": f"{prefix}-{len(out):05d}",
+            "work": work,
+            "year": year,
+            "section": section,
+            "page": None,
+            "attribution": "signed",
+            "form": "prose",
+            "text": body,
+        })
+
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        if re.match(r"^[ \t]{2,}\S", raw):
+            continue  # contents entry, footnote, or quoted verse
+        line = raw.strip()
+        if (
+            len(line) <= 70
+            and TR_HEADING.match(line)
+            and len(re.sub(r"[^A-Za-z]", "", line)) >= 3
+        ):
+            flush()
+            if TR_NOT_A_TITLE.match(line):
+                section = None
+                pending_number = None
+            elif TR_CHAPTER_NUMBER.match(line):
+                pending_number = re.sub(r"(?i)^chapter\s+", "", line).strip(".").upper()
+            else:
+                title = _tr_titlecase(line)
+                numbered = pending_number and prefix not in TR_UNRELIABLE_NUMBERS
+                section = f"{pending_number}. {title}" if numbered else title
+                pending_number = None
+            continue
+        pending_number = None
+        buf.append(line)
+        if len(" ".join(buf).split()) >= TARGET_WORDS:
+            joined = " ".join(buf)
+            parts = SENT_END.split(joined)
+            if len(parts) > 1:
+                buf = parts[:-1]
+                rest = parts[-1]
+                flush()
+                buf = [rest]
+            else:
+                flush()
+    flush()
+    return out
+
+
+def build_troward():
+    """Build from the research repository's cleaned volumes and manifest."""
+    root = Path(
+        os.environ.get(
+            "TROWARD_CORPUS",
+            Path.home() / "Sites/new-thought-research/people/thomas-troward/sources",
+        )
+    ).expanduser()
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
+    records = []
+    for work in manifest["works"]:
+        text = (root / work["clean"]).read_text(encoding="utf8", errors="replace")
+        records += troward_passages(
+            text,
+            work=work["title"],
+            year=work["year"],
+            prefix=work["slug"],
+        )
+    return records, manifest.get("total_words")
+
+
 BUILDERS = {
     "holmes": build_holmes,
     "hopkins": build_hopkins,
     "emerson": build_emerson,
+    "troward": build_troward,
 }
 
 

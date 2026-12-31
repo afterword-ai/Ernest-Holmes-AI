@@ -25,8 +25,9 @@ PACKAGES_REF="${AFTERWORD_PACKAGES_REF:-main}"
 RESEARCH_REPO="${RESEARCH_REPO:-$HOME/Sites/new-thought-research}"
 HOLMES_CORPUS="${HOLMES_CORPUS:-$RESEARCH_REPO/people/ernest-holmes/sources/clean}"
 EMERSON_CORPUS="${EMERSON_CORPUS:-$RESEARCH_REPO/people/ralph-waldo-emerson/sources}"
+TROWARD_CORPUS="${TROWARD_CORPUS:-$RESEARCH_REPO/people/thomas-troward/sources}"
 
-PACK_IDS=(holmes hopkins eddy emerson)
+PACK_IDS=(holmes hopkins eddy emerson troward)
 
 report() {
   local id path lines
@@ -89,6 +90,8 @@ fetch_published() {
 #   holmes   built here, because his index predates the research repo's builder.
 #            His texts now live there like everyone else's.
 #   emerson  built here from the research repo's cleaned volumes and manifest.
+#   troward  the same, with his own walker: his scans carry no page numbers
+#            and the verse in them is other people's.
 
 build_local() {
   [[ -d "$RESEARCH_REPO" ]] || {
@@ -111,6 +114,13 @@ build_local() {
       python3 "$APP_DIR/scripts/build_passages.py" hopkins >/dev/null
   else
     echo "  hopkins: no $hopkins_src" >&2
+  fi
+
+  if [[ -d "$TROWARD_CORPUS" ]]; then
+    TROWARD_CORPUS="$TROWARD_CORPUS" PACKS_DIR="$PACKS_DIR" \
+      python3 "$APP_DIR/scripts/build_passages.py" troward >/dev/null
+  else
+    echo "  troward: no corpus at $TROWARD_CORPUS" >&2
   fi
 
   if [[ -d "$EMERSON_CORPUS" ]]; then

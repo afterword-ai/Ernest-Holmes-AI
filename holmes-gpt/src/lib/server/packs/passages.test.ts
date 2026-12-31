@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cite, hasPassages, packsDir, passageCount, quotable, search } from "./passages";
+import {
+  cite,
+  hasPassages,
+  packsDir,
+  passageCount,
+  quotable,
+  search,
+} from "./passages";
 
 // The indexes are not in this repository: they are built in the private
 // research repo and copied in by scripts/sync-packs.sh. A clone without them
@@ -96,10 +103,58 @@ withPacks("attribution", () => {
   it("excludes work the teacher did not write, by default", () => {
     // Hopkins only wrote the introduction to the 1894 Eleve book; its body is
     // indexed as "introduced" and must never be quoted as her words.
-    const quotableHits = search("hopkins", "spiritual law in the natural world", {
-      limit: 200,
-    });
+    const quotableHits = search(
+      "hopkins",
+      "spiritual law in the natural world",
+      {
+        limit: 200,
+      },
+    );
     expect(quotableHits.every((h) => quotable(h.passage))).toBe(true);
+  });
+
+  it("never signs Eleve's own chapters as Hopkins", () => {
+    // The 1894 book's body is Eleve's. Her introduction sits on one page of
+    // the scan and the body starts on the next kept one, and the boundary
+    // between them was drawn a page too late until 2026-12-31: the opening of
+    // Chapter I came out "signed", so four passages of his prose could be
+    // quoted as hers with a book and a page. Searching his words and asserting
+    // nothing quotable comes back is the check the test below should have
+    // been — it looks only at hits already filtered to quotable, which the bug
+    // passed.
+    const hits = search(
+      "hopkins",
+      "universal presence of a creator life principle",
+      { limit: 200, quotableOnly: false },
+    );
+    const eleve = hits.filter((h) =>
+      /Universal Presence of a Creator|CHAPTER I\./i.test(h.passage.text),
+    );
+    expect(eleve.length).toBeGreaterThan(0); // his text is indexed at all
+    expect(eleve.filter((h) => quotable(h.passage))).toEqual([]);
+  });
+
+  it("keeps the 1894 book's signed passages to her introduction alone", () => {
+    const all = search(
+      "hopkins",
+      "spiritual law natural world introduction author",
+      { limit: 400, quotableOnly: false },
+    );
+    const book = all.filter((h) =>
+      h.passage.work.startsWith("Spiritual Law in the Natural World"),
+    );
+    const signed = book.filter((h) => quotable(h.passage));
+    const introduced = book.filter((h) => !quotable(h.passage));
+    expect(signed.length).toBeGreaterThan(0);
+    expect(introduced.length).toBeGreaterThan(0);
+
+    // Everything she signed is on one page, and it is before the body.
+    const signedPages = new Set(signed.map((h) => h.passage.page));
+    expect(signedPages.size).toBe(1);
+    const firstBodyPage = Math.min(
+      ...introduced.map((h) => h.passage.page ?? Infinity),
+    );
+    for (const page of signedPages) expect(page!).toBeLessThan(firstBodyPage);
   });
 
   it("can include them when asked explicitly", () => {

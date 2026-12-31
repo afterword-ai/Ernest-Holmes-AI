@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests"
+  ],
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "automerge": false,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "security"
+    ]
+  },
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "One weekly PR for small package updates, once they are three days old.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "weekly package updates",
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Keep every use of Node in one PR, so the shared base image moves together.",
+      "matchPackageNames": [
+        "node"
+      ],
+      "groupName": "node"
+    },
+    {
+      "description": "Big version jumps wait for approval on the Dependency Dashboard issue.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

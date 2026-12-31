@@ -67,9 +67,18 @@ jobs:
       - uses: actions/checkout@v4
 
       # Staging has its own copy, so a new index can be tried here before live.
+      #
+      # The list comes from sync-packs.sh rather than being written out again
+      # here. Troward was added to that script and not to this one, and the
+      # deploy went green with his index missing — which is the one thing this
+      # step exists to catch.
       - name: Check the teacher indexes are on the host
         run: |
-          for teacher in holmes hopkins eddy emerson; do
+          teachers="$(sed -n 's/^PACK_IDS=(\(.*\))$/\1/p' holmes-gpt/scripts/sync-packs.sh)"
+          test -n "$teachers" || {
+            echo "::error::No PACK_IDS in holmes-gpt/scripts/sync-packs.sh."; exit 1; }
+          echo "Indexes required: $teachers"
+          for teacher in $teachers; do
             file="/srv/projects/afterword-staging/packs/$teacher/passages.jsonl"
             test -s "$file" || { echo "::error::Missing $file. See holmes-gpt/docs/STAGING.md."; exit 1; }
             sha256sum "$file"

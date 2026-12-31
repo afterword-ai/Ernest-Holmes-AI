@@ -169,6 +169,29 @@ sign in on the server, and live was last deployed under the older
 To be able to go back, note the running image first
 (`docker inspect -f '{{.Image}}' holmes-gpt`) and keep it on the host.
 
+## Going back to the previous version
+
+Each deploy labels the version it replaces `prev`. Run these on the server, from an up-to-date checkout's `holmes-gpt/`. Do
+not use the `docker-compose.yml` in `/srv/projects/holmes-gpt`: it is an old copy
+that starts the old image.
+
+For live:
+
+```bash
+docker tag ghcr.io/afterword-ai/afterword:prev ghcr.io/afterword-ai/afterword:latest
+docker compose -f docker-compose.yml \
+  --project-directory /srv/projects/holmes-gpt up -d
+```
+
+For staging:
+
+```bash
+STAGING_IMAGE=afterword-staging:prev docker compose -f docker-compose.staging.yml \
+  --project-directory /srv/projects/afterword-staging up -d
+```
+
+This swaps the code only; the data volumes stay as they are.
+
 ## Removing staging
 
 ```sh

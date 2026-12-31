@@ -31,6 +31,7 @@ $PACKS_DIR/
   hopkins/passages.jsonl
   eddy/passages.jsonl
   emerson/passages.jsonl
+  troward/passages.jsonl
 ```
 
 `PACKS_DIR` defaults to `packs/` beside the app. Each line of a `.jsonl` is one
@@ -78,8 +79,9 @@ grew at different times:
 | `hopkins` | converted  | her index predates that shape; `build_passages.py` renames the fields |
 | `holmes`  | built here | his index predates the research repo's own builder                    |
 | `emerson` | built here | from the research repo's cleaned volumes and manifest                 |
+| `troward` | built here | the same, with his own walker (see below)                             |
 
-All four teachers' texts now live in the research repo, with their
+All five teachers' texts now live in the research repo, with their
 provenance and copyright basis beside them. Holmes was the exception until
 2026-12-28: his four works sat in an archive folder on an external drive, with
 no sourcing record and no second copy. One thing about him is still unlike the
@@ -93,6 +95,7 @@ To rebuild a single pack:
 PERSON=mary-baker-eddy python3 scripts/build_book_index.py   # in the research repo
 python3 scripts/build_passages.py holmes                     # HOLMES_CORPUS defaults to the research repo
 python3 scripts/build_passages.py emerson                    # EMERSON_CORPUS likewise
+python3 scripts/build_passages.py troward                    # TROWARD_CORPUS likewise
 ```
 
 ## Production
@@ -166,3 +169,32 @@ Three other things about his index are deliberate:
   under their authors' names: his brother's "The Last Farewell" in _May-Day_,
   and his first wife's "Lines" and "The Violet" in _Poems_. `sources.json`
   records the caveat on each of those works.
+
+## Troward, and the verse that is not his
+
+His six volumes have the same missing page numbers as Emerson's, for the same
+reason: five are Project Gutenberg transcriptions, which keep the chapter and
+drop the page. The sixth, _Bible Mystery and Bible Meaning_, is Internet
+Archive OCR, and it is the more interesting case. Its running heads did survive
+the scan — but the cleaning took nearly all of them out, and the eight that
+remain all sit in one chapter. Eight "Forgiveness 271" lines would have stamped
+page 271 onto every passage after them, so the whole corpus is indexed
+unpaginated and cited by work and chapter.
+
+That same scan loses its chapter _numbers_ where the running head breaks across
+lines, and garbles one of the survivors: the eleventh chapter reads "XL". So
+that book alone is listed in `TR_UNRELIABLE_NUMBERS` and cited by chapter title,
+which is clean and unambiguous in all fifteen.
+
+The other deliberate thing is what the walker throws away. **Indented lines are
+not indexed.** At the left margin these scans carry Troward's prose; what is
+indented is a contents entry, a footnote, or verse he is quoting — Tennyson in
+_The Law and the Word_, Milton in _The Hidden Power_, Whitman under the title of
+_The Creative Process_. Flattened into a paragraph those read as sentences of
+his, and the model would quote them as his. The rule costs a few display lines
+he wrote himself and keeps roughly 250 lines of other people's poetry out of an
+index whose whole purpose is to quote him accurately.
+
+A bare `I`, `II`, `III` divides the body of several papers in _The Hidden
+Power_ as well as numbering its chapters. A number is only taken as a chapter
+when its title follows it directly; once prose has run, it was a divider.

@@ -20,7 +20,7 @@ describe("teacher packs", () => {
   });
 
   it("serves every pack that has a persona", () => {
-    for (const id of ["holmes", "hopkins", "eddy", "emerson"]) {
+    for (const id of ["holmes", "hopkins", "eddy", "emerson", "troward"]) {
       const pack = getPack(id);
       expect(pack).toBeDefined();
       expect(isServable(pack!)).toBe(true);
@@ -29,7 +29,7 @@ describe("teacher packs", () => {
       servablePacks()
         .map((p) => p.id)
         .sort(),
-    ).toEqual(["eddy", "emerson", "holmes", "hopkins"]);
+    ).toEqual(["eddy", "emerson", "holmes", "hopkins", "troward"]);
   });
 
   it("never serves a pack that is in review or has no persona", () => {
@@ -60,7 +60,7 @@ describe("teacher packs", () => {
     for (const pack of servablePacks()) {
       const compact = pack.persona.compact.toLowerCase();
       expect(compact).not.toContain("ai portrayal");
-      expect(compact).not.toMatch(/you are (ernest|emma)/);
+      expect(compact).not.toMatch(/you are (ernest|emma|thomas)/);
     }
   });
 
@@ -172,6 +172,80 @@ describe("Emerson is not made a New Thought teacher", () => {
     expect(verse.length).toBe(2);
     for (const w of verse) {
       expect(w.caveats?.join(" ")).toMatch(/cut/);
+    }
+  });
+});
+
+// Troward died in 1916, nine years before Holmes opened the Institute of
+// Religious Science. He is the reasoning Holmes built on, not a Religious
+// Science teacher, and teacher policy §4 forbids giving him the later
+// movement's practice.
+describe("Troward is not made a Religious Science teacher", () => {
+  const troward = getPack("troward")!;
+
+  it("offers no treatment, which is Holmes' form from after his death", () => {
+    expect(troward.persona?.treatment).toBeUndefined();
+  });
+
+  it("keeps the later movement's vocabulary out of every prompt", () => {
+    const later = [
+      "science of mind",
+      "spiritual mind treatment",
+      "religious science",
+    ];
+    for (const key of [
+      "full",
+      "compact",
+      "modernFull",
+      "modernCompact",
+    ] as const) {
+      const prompt = troward.persona![key].toLowerCase();
+      for (const term of later) {
+        if (!prompt.includes(term)) continue;
+        // Naming a term in order to forbid it is the one allowed use.
+        const around = prompt.slice(
+          Math.max(0, prompt.indexOf(term) - 120),
+          prompt.indexOf(term) + 40,
+        );
+        expect(/do not|never|no |did not|before/.test(around)).toBe(true);
+      }
+    }
+  });
+
+  it("says healing is not medical advice, in both voices", () => {
+    for (const key of [
+      "full",
+      "compact",
+      "modernFull",
+      "modernCompact",
+    ] as const) {
+      expect(troward.persona![key].toLowerCase()).toMatch(
+        /medical care|medical advice/,
+      );
+    }
+  });
+
+  it("records every work as his own and in the public domain", () => {
+    expect(troward.sources.works.length).toBe(6);
+    for (const w of troward.sources.works) {
+      expect(w.authorship).toBe("teacher");
+      expect(w.pdBasis).toBe("published-before-1931");
+      expect(w.year).toBeLessThan(1931);
+    }
+  });
+
+  it("says which books were published after he died", () => {
+    // The Law and the Word and The Hidden Power are posthumous. Someone else
+    // saw them through the press, and the record has to say so.
+    const posthumous = troward.sources.works.filter(
+      (w) => w.year > troward.died,
+    );
+    expect(posthumous.map((w) => w.slug).sort()).toEqual([
+      "hidden-power-1921",
+      "law-and-the-word-1917",
+    ]);
+    for (const w of posthumous) {
+      expect(w.caveats?.join(" ")).toMatch(/after his death|posthumous/i);
     }
   });
 });

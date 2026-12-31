@@ -55,6 +55,7 @@ jobs:
           docker build \
             --cpuset-cpus 0 \
             --file holmes-gpt/Dockerfile \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
             --tag "$STAGING_IMAGE" \
             holmes-gpt
 
@@ -86,6 +87,25 @@ jobs:
 
       # No pull and no registry sign-in: the build step above put the image
       # in this host's daemon a moment ago.
+      - name: Keep the outgoing version
+        run: |
+          # The server's image cleanup never removes a :prev image. Leave it alone when
+          # the same commit is redeployed or the running version does not answer, so a
+          # bad release never replaces the last good one.
+          old="$(docker inspect -f '{{.Image}}' afterword-staging 2>/dev/null || true)"
+          sha="$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' afterword-staging 2>/dev/null || true)"
+          if [ -z "$old" ]; then
+            echo "Nothing is running, so there is no previous version to keep."
+          elif [ "$sha" = "$GITHUB_SHA" ]; then
+            echo "Redeploying the same commit; afterword-staging:prev stays as it is."
+          elif ! curl -fsS -o /dev/null --max-time 10 "http://127.0.0.1:5545/api/health"; then
+            echo "::warning::The running version does not answer; afterword-staging:prev stays as it is."
+          elif docker tag "$old" "afterword-staging:prev"; then
+            echo "afterword-staging:prev is now ${sha:-the version that was running}"
+          else
+            echo "::warning::The running image could not be labelled; afterword-staging:prev stays as it is."
+          fi
+
       - name: Start
         run: |
           docker compose -f holmes-gpt/docker-compose.staging.yml \
@@ -109,5 +129,5 @@ jobs:
         if: always()
         run: |
           docker image ls 'afterword-staging' --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' \
-            | sort -rk2 | tail -n +4 | cut -d' ' -f1 \
+            | grep -v ':prev ' | sort -rk2 | tail -n +4 | cut -d' ' -f1 \
             | xargs -r docker image rm 2>/dev/null || true
